@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; manifest-src 'self'; connect-src 'none'; font-src 'none'; base-uri 'self';" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="PunarSmriti — Simple, offline, privacy-first daily memory & care assistant for stroke recovery patients." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PunarSmriti" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230f766e%27/%3E%3Cpath d=%27M32 50s14-7 14-18V20l-14-6-14 6v12c0 11 14 18 14 18z%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27m26 32 4 4 8-8%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" />
+  <title>PunarSmriti — Daily Memory Assistant</title>
+  <style>
+    /* Zero external assets or network requests — pure inline CSS using host semantic tokens */
+    /* Standalone Light & Dark Theme Tokens for GitHub Pages */
+    :root {
+      --background: #f4f7f6;
+      --card: #ffffff;
+      --card-border: #e3e9e7;
+      --border: #cfd9d6;
+      --foreground: #142220;
+      --muted-foreground: #516360;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0e1615;
+        --card: #162220;
+        --card-border: #243633;
+        --border: #2f4642;
+        --foreground: #ebf2f0;
+        --muted-foreground: #9cb0ac;
+        --primary: #2dd4bf;
+        --primary-foreground: #062825;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+      }
+    }
+    html { font-size: 16px; }
+    html[data-scale="large"] { font-size: 18px; }
+    html[data-scale="xlarge"] { font-size: 20px; }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+    .container { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--primary); color: var(--primary-foreground);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 1rem; line-height: 1.15; white-space: nowrap; }
+    .brand-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.72rem; font-weight: 700; color: var(--success); line-height: 1.2;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill-btn {
+      height: 38px; padding: 0 10px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--background);
+      color: var(--foreground); font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .pill-btn:hover { border-color: var(--primary); }
+    .pill-lock {
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+      color: var(--primary);
+    }
+    .pill-sos {
+      background: color-mix(in srgb, var(--error) 12%, transparent);
+      border-color: color-mix(in srgb, var(--error) 32%, transparent);
+      color: var(--error);
+    }
+
+    main { padding: 18px 0 98px 0; }
+
+    /* Surfaces */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .stack > * + * { margin-top: 16px; }
+    .stack-sm > * + * { margin-top: 10px; }
+    .stack-xs > * + * { margin-top: 6px; }
+
+    .subtle {
+      background: color-mix(in srgb, var(--foreground) 4%, transparent);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .tint-primary {
+      background: color-mix(in srgb, var(--primary) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+    .tint-success {
+      background: color-mix(in srgb, var(--success) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--success) 32%, transparent);
+    }
+    .tint-warning {
+      background: color-mix(in srgb, var(--warning) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warning) 32%, transparent);
+    }
+    .tint-error {
+      background: color-mix(in srgb, var(--error) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--error) 30%, transparent);
+    }
+
+    /* Typography */
+    h1 { font-size: 1.45rem; font-weight: 800; line-height: 1.25; margin: 0; }
+    h2 { font-size: 1.1rem; font-weight: 700; line-height: 1.3; margin: 0; }
+    p { margin: 0; }
+    .muted { color: var(--muted-foreground); }
+    .text-xs { font-size: 0.76rem; }
+    .text-sm { font-size: 0.875rem; }
+    .text-lg { font-size: 1.125rem; }
+    .text-xl { font-size: 1.3rem; }
+    .text-2xl { font-size: 1.6rem; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Buttons */
+    .btn {
+      min-height: 52px; padding: 10px 16px; border-radius: 15px;
+      border: 1px solid transparent; font-weight: 700; font-size: 0.96rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      text-decoration: none;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn:focus-visible, .pill-btn:focus-visible, input:focus, textarea:focus, select:focus, summary:focus-visible {
+      outline: 3px solid var(--primary); outline-offset: 2px;
+    }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-danger { background: var(--error); color: #ffffff; }
+    .btn-soft {
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+      border-color: var(--border); color: var(--foreground);
+    }
+    .btn-danger-soft {
+      background: color-mix(in srgb, var(--error) 12%, transparent);
+      border-color: color-mix(in srgb, var(--error) 32%, transparent);
+      color: var(--error);
+    }
+    .btn-sm { min-height: 40px; padding: 6px 11px; font-size: 0.82rem; border-radius: 11px; }
+
+    /* Forms */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.8rem; font-weight: 700; color: var(--muted-foreground); }
+    .input, .textarea {
+      width: 100%; min-height: 48px; padding: 10px 14px;
+      border-radius: 13px; border: 1px solid var(--border);
+      background: var(--background); color: var(--foreground); font-size: 1rem;
+    }
+    .textarea { min-height: 76px; resize: vertical; }
+
+    /* Grid & Flex helpers */
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .grow { flex: 1; min-width: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (min-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Bottom 4-Tab Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--card); border-top: 1px solid var(--border);
+    }
+    .bottom-nav-inner {
+      max-width: 820px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); height: 70px;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted-foreground);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; font-size: 0.76rem; font-weight: 700; cursor: pointer; position: relative;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active::before {
+      content: ""; position: absolute; top: 0; left: 20%; right: 20%;
+      height: 3px; border-radius: 0 0 4px 4px; background: var(--primary);
+    }
+
+    /* Chips & Badges */
+    .chip {
+      min-height: 42px; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--background);
+      color: var(--foreground); font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .chip.selected { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; white-space: nowrap;
+    }
+
+    /* Task Row */
+    .task-item {
+      border-radius: 16px; padding: 13px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .task-check {
+      width: 46px; height: 46px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      border: 2px solid var(--border); background: var(--card); color: var(--foreground); cursor: pointer;
+    }
+    .task-check.done { background: var(--success); border-color: var(--success); color: #ffffff; }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%; height: 12px; border-radius: 999px;
+      background: var(--card-border); overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.3s ease; }
+
+    /* Collapsible caregiver accordion */
+    details.panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 18px;
+    }
+    details.panel summary {
+      font-weight: 700; font-size: 1rem; cursor: pointer; list-style: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 36px;
+    }
+    details.panel summary::-webkit-details-marker { display: none; }
+    details.panel summary::after { content: "+"; font-size: 1.3rem; color: var(--muted-foreground); font-weight: 400; }
+    details.panel[open] summary::after { content: "−"; }
+    details.panel[open] .panel-body { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--card-border); }
+
+    /* Family Avatar */
+    .avatar {
+      width: 56px; height: 56px; border-radius: 16px; object-fit: cover;
+      flex-shrink: 0; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.15rem;
+    }
+
+    /* Ciphertext Proof Box */
+    .cipher-box {
+      padding: 11px; border-radius: 12px;
+      background: var(--background); border: 1px solid var(--border);
+      font-size: 0.72rem; word-break: break-all;
+      max-height: 86px; overflow-y: auto; color: var(--muted-foreground);
+    }
+    .summary-pre {
+      padding: 12px; border-radius: 12px;
+      background: var(--background); border: 1px solid var(--border);
+      font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; margin: 0;
+    }
+
+    /* Lock / Setup Screens */
+    .lock-screen { max-width: 450px; margin: 24px auto; padding: 0 16px 40px; }
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      height: 34px; padding: 0 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--muted-foreground); font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.56);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-sheet {
+      background: var(--card); border: 1px solid var(--border);
+      width: 100%; max-width: 510px; max-height: 90vh; overflow-y: auto;
+      border-radius: 24px 24px 0 0; padding: 20px;
+    }
+    @media (min-width: 600px) { .modal-sheet { border-radius: 24px; } }
+
+    .befast-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 520px) { .befast-grid { grid-template-columns: 1fr 1fr; } }
+    .befast-letter {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--warning); color: #fff;
+      font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .hidden { display: none !important; }
+    .sep { border: none; border-top: 1px solid var(--card-border); margin: 4px 0; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; top: 74px; left: 50%; transform: translateX(-50%);
+      z-index: 60; width: calc(100% - 32px); max-width: 420px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
+    }
+    .toast-msg {
+      background: var(--foreground); color: var(--background);
+      padding: 11px 16px; border-radius: 14px; font-size: 0.9rem; font-weight: 600;
+      text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @media (prefers-reduced-motion: reduce) { .fade-in { animation: none !important; } }
+
+    @media print {
+      .topbar, .bottom-nav, .no-print, .modal-backdrop, .toast-wrap { display: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
+      main { padding: 0 !important; }
+      .card, details.panel { border: 1px solid #d1d5db !important; background: #ffffff !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PunarSmriti</div>
+          <div class="brand-badge" id="hdr-badge"></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="lang-btn" class="pill-btn" title="English / Hindi">EN/हिं</button>
+        <button type="button" id="scale-btn" class="pill-btn" title="Text size">A</button>
+        <button type="button" id="lock-now-btn" class="pill-btn pill-lock hidden"></button>
+        <button type="button" id="sos-btn" class="pill-btn pill-sos"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Root -->
+  <div id="root-view"></div>
+
+  <!-- 4-Tab Bottom Navigation (shown when unlocked) -->
+  <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Main navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" data-tab="today" class="nav-btn"></button>
+      <button type="button" data-tab="later" class="nav-btn"></button>
+      <button type="button" data-tab="ask" class="nav-btn"></button>
+      <button type="button" data-tab="privacy" class="nav-btn"></button>
+    </div>
+  </nav>
+
+  <!-- Reusable Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet stack" id="modal-body"></div>
+  </div>
+
+  <!-- Toast Area -->
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+  <!-- Hidden file input for encrypted backup restore -->
+  <input type="file" id="restore-file-input" accept=".json,application/json" class="hidden" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      const VAULT_KEY = 'steadypath_unified_vault_v1';
+      const PREFS_KEY = 'steadypath_unified_prefs_v1'; // Non-sensitive language & text-size only
+      const PBKDF2_ITERS = 210000;
+      const MAX_WRONG_TRIES = 5;
+      const LOCKOUT_SECONDS = 30;
+
+      let uiPrefs = { lang: 'en', scale: 'normal' };
+      try {
+        const p = localStorage.getItem(PREFS_KEY);
+        if (p) uiPrefs = Object.assign(uiPrefs, JSON.parse(p));
+      } catch (e) {}
+
+      function saveUiPrefs() {
+        try { localStorage.setItem(PREFS_KEY, JSON.stringify(uiPrefs)); } catch (e) {}
+      }
+
+      /* ---------------- BILINGUAL STRINGS (EN / HI) ---------------- */
+      const I18N = {
+        en: {
+          privateOffline: 'Private · Offline',
+          encryptedLabel: 'AES-256 Locked',
+          unlockedLabel: 'Unlocked · Private',
+          lockBtn: 'Lock',
+          helpBtn: 'Help',
+          tabs: { today: 'Today', later: 'Later', ask: 'Ask', privacy: 'Privacy' },
+          parts: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' },
+          show: 'Show', hide: 'Hide', cancel: 'Cancel', save: 'Save', edit: 'Edit', del: 'Delete', undo: 'Undo',
+          setupTitle: 'Set Up Your Private Helper',
+          setupSub: 'Daily reminders, future notes, and family details — all encrypted on this device.',
+          pledge1: '100% private — no accounts, no cloud, zero internet requests',
+          pledge2: 'Real AES-256-GCM encryption with your passcode',
+          pledge3: 'Simple daily guide, double-dose protection & future reminders',
+          nameLbl: 'Patient Name (optional)',
+          choosePinLbl: 'Create Passcode (4+ characters or digits)',
+          confirmPinLbl: 'Confirm Passcode',
+          createLockBtn: 'Lock & Start Using App',
+          restoreLink: 'Restore from encrypted backup file',
+          pinShort: 'Please use at least 4 characters or digits.',
+          pinMismatch: 'Passcodes do not match.',
+          pinNote: 'Privacy note: Your passcode is never stored or sent anywhere. Share a copy with a trusted family member.',
+          unlockSub: 'Enter your passcode to open your private daily assistant.',
+          unlockBtn: 'Unlock',
+          wrongPin: 'Wrong passcode. Please try again.',
+          lockedOut: 'Too many wrong tries. Please wait {s} seconds.',
+          forgotErase: 'Forgot passcode? Erase locked data & start fresh',
+          confirmErase: 'Tap again to permanently erase',
+          todayNoteLabel: "Today's Note from Family",
+          rightNow: 'Right Now',
+          savedForToday: 'Saved for Today',
+          listen: 'Listen',
+          guideMe: 'Guide Me',
+          markDone: 'Done ✓',
+          tookMed: 'I Took This ✓',
+          doneAt: 'Done at',
+          takenAt: 'Taken at',
+          medBadge: 'Medicine',
+          sampleBadge: 'Sample',
+          allDoneTitle: 'All Set for Right Now!',
+          allDoneSub: 'You have finished your scheduled activities so far. Rest calmly.',
+          waterTitle: 'Water Today',
+          glasses: 'glasses',
+          lastGlassAt: 'Last glass at',
+          noGlassYet: 'No glasses logged yet.',
+          addGlass: '+1 Glass',
+          dailyListTitle: "Today's Activities & Medicines",
+          addDailyBtn: '+ Add Activity or Medicine',
+          alreadyDoneTitle: 'Already Completed',
+          alreadyDoneTaskMsg: 'You already completed "{title}" today at {time}. You are all set!',
+          alreadyDoneMedMsg: 'You already took "{title}" today at {time}. Please do NOT take another dose unless your doctor told you to.',
+          okayThanks: 'Okay, Thank You',
+          stepOf: 'Step', of: 'of', back: 'Back', nextStep: 'Done → Next', finish: 'Finish & Save',
+          laterTitle: 'Save for Another Day',
+          laterSub: 'Store things to remember later — appointments, calls, bills, or notes.',
+          whatLbl: 'What do you want to remember?',
+          whatPlaceholder: 'e.g., Doctor visit, call Priya, pay bill…',
+          speak: 'Speak', listening: 'Listening…',
+          whenLbl: 'When?', qTomorrow: 'Tomorrow', q3Days: 'In 3 Days', qNextWeek: 'Next Week', qNoDate: 'No Date',
+          pickDate: 'Or pick a date', optTime: 'Time (optional)', optNote: 'Short note (optional)',
+          saveSecure: 'Save Securely',
+          comingUp: 'Today & Coming Up', futureDates: 'Later Dates', savedNotes: 'Saved Notes', completed: 'Completed',
+          showDone: 'Show completed', hideDone: 'Hide completed',
+          emptyLater: 'Nothing saved yet. Add anything you want to remember above.',
+          todayTag: 'Today', tomorrowTag: 'Tomorrow',
+          askTitle: 'Ask My Assistant',
+          askSub: 'Tap a question, speak, or type. Answers come privately from your own encrypted data.',
+          askPlaceholder: 'e.g., Did I take my medicine?', askBtn: 'Ask',
+          quickQs: [
+            { id: 'date', label: 'What day & time is it?' },
+            { id: 'next', label: 'What should I do next?' },
+            { id: 'meds', label: 'Did I take my medicine?' },
+            { id: 'water', label: 'Did I drink enough water?' },
+            { id: 'later', label: 'What did I save for later?' },
+            { id: 'items', label: 'Where are my glasses & things?' }
+          ],
+          familyPeopleTitle: 'My Family & Helpers',
+          whereThingsTitle: 'Where I Keep My Things',
+          callBtn: 'Call',
+          privacyTitle: 'Privacy, Security & Setup',
+          privacySub: 'All data is encrypted on this device with zero internet access.',
+          encActive: 'AES-256-GCM Encryption Active',
+          noCrypto: 'Web Crypto unavailable — use a modern browser.',
+          netZero: 'External network requests: 0 (No cloud, no trackers, no accounts)',
+          cipherProof: 'Live proof — what is actually stored on this device:',
+          autoLockLbl: 'Auto-lock after inactivity', manualLock: 'Manual only', minUnit: 'min',
+          settingsSection: 'Patient, Home & Daily Note',
+          homeLbl: 'Home / Orientation Reminder',
+          noteLbl: "Today's Special Note from Family",
+          waterGoalLbl: 'Daily Water Goal (glasses)',
+          docNameLbl: 'Doctor / Hospital Name',
+          docPhoneLbl: 'Doctor Phone',
+          audioRemLbl: 'Spoken reminders at scheduled times (while app is open)',
+          managePeople: 'Manage Family & Helpers (Photos & Call)',
+          manageItems: 'Manage "Where Things Are Kept"',
+          summaryTitle: 'Daily Summary (Copy / Print)',
+          copyBtn: 'Copy Summary', printBtn: 'Print',
+          changePinTitle: 'Change Passcode', oldPinLbl: 'Current Passcode', newPinLbl: 'New Passcode (4+ chars)', updatePinBtn: 'Update & Re-Encrypt',
+          backupTitle: 'Encrypted Backup & Restore',
+          backupSub: 'Exported .json file stays fully encrypted outside the app.',
+          exportBtn: 'Download Backup', importBtn: 'Restore Backup',
+          resetTitle: 'Reset & Erase',
+          resetTodayBtn: "Clear Today's Checkmarks",
+          eraseAllBtn: 'Erase All Data Permanently',
+          sosTitle: 'Help & Emergency',
+          sosSub: 'One-tap calls and BE-FAST stroke warning signs.',
+          callEmergency: 'Call Ambulance / Emergency (108 / 112)',
+          callDoctor: 'Call Doctor',
+          disclaimer: 'PunarSmriti supports daily memory and recovery routines privately on your device. It is not a substitute for medical advice.'
+        },
+        hi: {
+          privateOffline: 'निजी · ऑफ़लाइन',
+          encryptedLabel: 'AES-256 लॉक',
+          unlockedLabel: 'अनलॉक · निजी',
+          lockBtn: 'लॉक',
+          helpBtn: 'मदद',
+          tabs: { today: 'आज', later: 'आगे', ask: 'पूछें', privacy: 'सुरक्षा' },
+          parts: { morning: 'सुबह', afternoon: 'दोपहर', evening: 'शाम', night: 'रात' },
+          show: 'दिखाएं', hide: 'छुपाएं', cancel: 'रद्द', save: 'सेव', edit: 'बदलें', del: 'हटाएं', undo: 'वापस लें',
+          setupTitle: 'अपना निजी सहायक सेट करें',
+          setupSub: 'रोज़ के रिमाइंडर, आगे के नोट्स और परिवार की जानकारी — सब इसी फ़ोन में एन्क्रिप्ट होकर।',
+          pledge1: '100% निजी — कोई अकाउंट नहीं, कोई क्लाउड नहीं, बिना इंटरनेट',
+          pledge2: 'पासकोड के साथ असली AES-256-GCM एन्क्रिप्शन',
+          pledge3: 'आसान दिनचर्या, दोहरी खुराक सुरक्षा और आगे की याददाश्त',
+          nameLbl: 'मरीज़ का नाम (वैकल्पिक)',
+          choosePinLbl: 'पासकोड बनाएं (4+ अक्षर या अंक)',
+          confirmPinLbl: 'पासकोड दोबारा लिखें',
+          createLockBtn: 'लॉक बनाएं और शुरू करें',
+          restoreLink: 'एन्क्रिप्टेड बैकअप से वापस लाएं',
+          pinShort: 'कृपया कम से कम 4 अक्षर या अंक रखें।',
+          pinMismatch: 'दोनों पासकोड एक जैसे नहीं हैं।',
+          pinNote: 'सुरक्षा सूचना: आपका पासकोड कहीं सेव नहीं होता। भरोसेमंद परिवारजन के पास भी लिखकर रखें।',
+          unlockSub: 'अपना निजी दैनिक सहायक खोलने के लिए पासकोड डालें।',
+          unlockBtn: 'खोलें',
+          wrongPin: 'गलत पासकोड। कृपया फिर कोशिश करें।',
+          lockedOut: 'कई गलत प्रयास। कृपया {s} सेकंड रुकें।',
+          forgotErase: 'पासकोड भूल गए? पुराना लॉक डेटा हटाकर नया शुरू करें',
+          confirmErase: 'हटाने के लिए दोबारा दबाएं',
+          todayNoteLabel: 'परिवार का आज का संदेश',
+          rightNow: 'अभी का काम',
+          savedForToday: 'आज के लिए याद रखा गया',
+          listen: 'सुनें',
+          guideMe: 'कदम-दर-कदम',
+          markDone: 'हो गया ✓',
+          tookMed: 'दवाई ले ली ✓',
+          doneAt: 'पूरा हुआ',
+          takenAt: 'ली गई',
+          medBadge: 'दवाई',
+          sampleBadge: 'उदाहरण',
+          allDoneTitle: 'अभी सब काम पूरे हो गए!',
+          allDoneSub: 'आराम से बैठें और थोड़ा पानी पी सकते हैं।',
+          waterTitle: 'आज का पानी',
+          glasses: 'गिलास',
+          lastGlassAt: 'पिछला गिलास',
+          noGlassYet: 'आज अभी पानी दर्ज नहीं हुआ।',
+          addGlass: '+1 गिलास',
+          dailyListTitle: 'आज के काम और दवाइयाँ',
+          addDailyBtn: '+ नया काम या दवाई जोड़ें',
+          alreadyDoneTitle: 'पहले ही पूरा हो चुका है',
+          alreadyDoneTaskMsg: 'आप "{title}" आज {time} बजे पूरा कर चुके हैं। सब ठीक है!',
+          alreadyDoneMedMsg: 'आप "{title}" आज {time} बजे पहले ही ले चुके हैं। कृपया दोबारा न लें।',
+          okayThanks: 'ठीक है, धन्यवाद',
+          stepOf: 'कदम', of: 'में से', back: 'पीछे', nextStep: 'हो गया → अगला', finish: 'पूरा सेव करें',
+          laterTitle: 'आगे के लिए याद रखें',
+          laterSub: 'डॉक्टर विज़िट, कॉल, बिल या कोई भी बात जो आगे याद रखनी हो।',
+          whatLbl: 'क्या याद रखना है?',
+          whatPlaceholder: 'जैसे: डॉक्टर से मिलना, प्रिया को कॉल…',
+          speak: 'बोलें', listening: 'सुन रहा हूँ…',
+          whenLbl: 'कब?', qTomorrow: 'कल', q3Days: '3 दिन बाद', qNextWeek: 'अगले हफ़्ते', qNoDate: 'बिना तारीख़',
+          pickDate: 'या तारीख़ चुनें', optTime: 'समय (वैकल्पिक)', optNote: 'छोटा नोट (वैकल्पिक)',
+          saveSecure: 'सुरक्षित सेव करें',
+          comingUp: 'आज और जल्द आने वाले', futureDates: 'आगे की तारीखें', savedNotes: 'सुरक्षित नोट्स', completed: 'पूरे हुए',
+          showDone: 'पूरे हुए देखें', hideDone: 'पूरे हुए छुपाएं',
+          emptyLater: 'अभी कुछ सेव नहीं है। ऊपर अपनी बात सुरक्षित लिखें।',
+          todayTag: 'आज', tomorrowTag: 'कल',
+          askTitle: 'अपने सहायक से पूछें',
+          askSub: 'बटन चुनें, बोलें या लिखें। जवाब आपके निजी एन्क्रिप्टेड डेटा से मिलता है।',
+          askPlaceholder: 'जैसे: क्या मैंने दवाई ले ली?', askBtn: 'पूछें',
+          quickQs: [
+            { id: 'date', label: 'आज कौन सा दिन और समय है?' },
+            { id: 'next', label: 'मुझे अब क्या करना है?' },
+            { id: 'meds', label: 'क्या मैंने दवाई ले ली?' },
+            { id: 'water', label: 'क्या मैंने पानी पिया है?' },
+            { id: 'later', label: 'आगे के लिए क्या सेव है?' },
+            { id: 'items', label: 'चश्मा और सामान कहाँ है?' }
+          ],
+          familyPeopleTitle: 'मेरा परिवार व मददगार',
+          whereThingsTitle: 'मेरा सामान कहाँ रखा है',
+          callBtn: 'कॉल',
+          privacyTitle: 'सुरक्षा और सेटिंग्स',
+          privacySub: 'सभी जानकारी बिना इंटरनेट इसी डिवाइस में एन्क्रिप्ट रहती है।',
+          encActive: 'AES-256-GCM एन्क्रिप्शन चालू है',
+          noCrypto: 'Web Crypto उपलब्ध नहीं — आधुनिक ब्राउज़र उपयोग करें।',
+          netZero: 'बाहरी नेटवर्क अनुरोध: 0 (कोई क्लाउड, ट्रैकर या अकाउंट नहीं)',
+          cipherProof: 'असली सबूत — डिवाइस में जो सुरक्षित डेटा सेव है:',
+          autoLockLbl: 'निष्क्रिय रहने पर अपने-आप लॉक करें', manualLock: 'केवल हाथ से', minUnit: 'मिनट',
+          settingsSection: 'मरीज़, घर व आज का संदेश',
+          homeLbl: 'घर / पहचान संदेश',
+          noteLbl: 'परिवार का आज का खास संदेश',
+          waterGoalLbl: 'रोज़ पानी का लक्ष्य (गिलास)',
+          docNameLbl: 'डॉक्टर / अस्पताल का नाम',
+          docPhoneLbl: 'डॉक्टर का फ़ोन',
+          audioRemLbl: 'समय पर आवाज़ से याद दिलाएं (ऐप खुला रहने पर)',
+          managePeople: 'परिवार व मददगार जोड़ें (फ़ोटो व कॉल)',
+          manageItems: 'सामान कहाँ रखा है — सूची बदलें',
+          summaryTitle: 'दैनिक सारांश (कॉपी / प्रिंट)',
+          copyBtn: 'कॉपी करें', printBtn: 'प्रिंट करें',
+          changePinTitle: 'पासकोड बदलें', oldPinLbl: 'मौजूदा पासकोड', newPinLbl: 'नया पासकोड (4+ अक्षर)', updatePinBtn: 'बदलें व फिर एन्क्रिप्ट करें',
+          backupTitle: 'एन्क्रिप्टेड बैकअप व रीस्टोर',
+          backupSub: 'डाउनलोड की गई फ़ाइल बाहर भी पूरी तरह एन्क्रिप्ट रहती है।',
+          exportBtn: 'बैकअप डाउनलोड करें', importBtn: 'बैकअप वापस लाएं',
+          resetTitle: 'रीसेट और हटाएं',
+          resetTodayBtn: 'आज के टिक साफ़ करें',
+          eraseAllBtn: 'सारा डेटा हमेशा के लिए हटाएं',
+          sosTitle: 'मदद और आपातकालीन नंबर',
+          sosSub: 'तुरंत कॉल और BE-FAST खतरे के संकेत।',
+          callEmergency: 'एम्बुलेंस / आपातकालीन कॉल (108 / 112)',
+          callDoctor: 'डॉक्टर को कॉल करें',
+          disclaimer: 'PunarSmriti आपके डिवाइस पर निजी याददाश्त व दिनचर्या में मदद करता है। यह डॉक्टर की सलाह का विकल्प नहीं है।'
+        }
+      };
+
+      const BE_FAST = [
+        { l: 'B', en: 'Balance', hi: 'संतुलन', dEn: 'Sudden dizziness or loss of balance', dHi: 'अचानक चक्कर आना' },
+        { l: 'E', en: 'Eyes', hi: 'आँखें', dEn: 'Sudden blurred or lost vision', dHi: 'अचानक धुंधला दिखना' },
+        { l: 'F', en: 'Face', hi: 'चेहरा', dEn: 'One side of the face droops', dHi: 'चेहरा एक तरफ़ लटकना' },
+        { l: 'A', en: 'Arms', hi: 'हाथ', dEn: 'Weakness or numbness in one arm', dHi: 'एक हाथ में कमज़ोरी' },
+        { l: 'S', en: 'Speech', hi: 'आवाज़', dEn: 'Slurred speech or trouble speaking', dHi: 'बोलने में लड़खड़ाहट' },
+        { l: 'T', en: 'Time', hi: 'समय', dEn: 'Call 108 / 112 immediately', dHi: 'तुरंत 108 / 112 कॉल करें' }
+      ];
+
+      function tr(k) { return I18N[uiPrefs.lang][k] !== undefined ? I18N[uiPrefs.lang][k] : I18N.en[k]; }
+
+      /* ---------------- WEB CRYPTO: AES-256-GCM + PBKDF2-SHA256 ---------------- */
+      const hasWebCrypto = Boolean(window.crypto && window.crypto.subtle && window.TextEncoder && window.TextDecoder);
+
+      function toB64(bytes) {
+        let s = '';
+        for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+        return btoa(s);
+      }
+      function fromB64(b64) {
+        const s = atob(b64);
+        const b = new Uint8Array(s.length);
+        for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+        return b;
+      }
+
+      async function deriveKey(passcode, salt) {
+        const mat = await crypto.subtle.importKey('raw', new TextEncoder().encode(passcode), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: salt, iterations: PBKDF2_ITERS, hash: 'SHA-256' },
+          mat, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+        );
+      }
+
+      async function encryptVault(data, passcode) {
+        if (!hasWebCrypto) throw new Error('Web Crypto unavailable');
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(passcode, salt);
+        const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(data)));
+        return { v: 1, alg: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iter: PBKDF2_ITERS, salt: toB64(salt), iv: toB64(iv), ct: toB64(new Uint8Array(ct)), updatedAt: new Date().toISOString() };
+      }
+
+      async function decryptVault(env, passcode) {
+        if (!env || !env.ct || !env.salt || !env.iv) throw new Error('Invalid vault');
+        const key = await deriveKey(passcode, fromB64(env.salt));
+        const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(env.iv) }, key, fromB64(env.ct));
+        return JSON.parse(new TextDecoder().decode(buf));
+      }
+
+      const DIRECT_DATA_KEY = 'steadypath_unified_data_v1';
+      let storageAvailable = true;
+      function loadDirectData() {
+        try {
+          const raw = localStorage.getItem(DIRECT_DATA_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          storageAvailable = false;
+          return null;
+        }
+      }
+      function saveVault() {
+        if (!vaultData) return Promise.resolve();
+        try {
+          localStorage.setItem(DIRECT_DATA_KEY, JSON.stringify(vaultData));
+          storageAvailable = true;
+        } catch (e) {
+          storageAvailable = false;
+        }
+        return Promise.resolve();
+      }
+      function getRawVault() {
+        try { return localStorage.getItem(DIRECT_DATA_KEY); } catch (e) { return null; }
+      }
+      function getEnv() { return null; }
+
+      /* ---------------- INITIAL ENCRYPTED DATA ---------------- */
+      function createInitialVault(name) {
+        return {
+          patientName: name || '',
+          homeInfo: 'You are safe at home.',
+          todayNote: '',
+          doctorName: '',
+          doctorPhone: '',
+          waterGoal: 8,
+          audioReminders: true,
+          autoLockMinutes: 5,
+          daily: [
+            {
+              id: 'd_wake', type: 'activity', time: '07:30',
+              title: 'Wake up & freshen up', titleHi: 'उठें और फ्रेश हों',
+              steps: ['Sit on the edge of the bed for 30 seconds before standing.', 'Wear non-slip slippers.', 'Brush teeth and wash face gently.', 'Drink half a glass of warm water.'],
+              stepsHi: ['खड़े होने से पहले 30 सेकंड किनारे बैठें।', 'फिसलने से बचने वाली चप्पल पहनें।', 'दांत साफ करें और चेहरा धोएं।', 'आधा गिलास गुनगुना पानी पिएं।']
+            },
+            {
+              id: 'd_breakfast', type: 'activity', time: '08:15',
+              title: 'Have breakfast', titleHi: 'नाश्ता करें',
+              steps: ['Sit upright comfortably.', 'Take small bites and chew slowly.', 'Stay seated upright for 20 minutes after eating.'],
+              stepsHi: ['सीधे आराम से बैठें।', 'छोटे निवाले लेकर धीरे चबाएं।', 'खाने के बाद 20 मिनट सीधे बैठें।']
+            },
+            {
+              id: 'm_am', type: 'med', sample: true, time: '08:45',
+              title: 'Morning Blood Thinner', titleHi: 'सुबह की दवाई (उदाहरण)',
+              cue: 'Small white round tablet · after breakfast',
+              steps: ['Check the tablet matches the description.', 'Take one dose with a full glass of water.', 'Tap "I Took This" immediately after swallowing.'],
+              stepsHi: ['गोली की पहचान जांच लें।', 'एक गिलास पानी के साथ लें।', 'लेने के तुरंत बाद "दवाई ले ली" दबाएं।']
+            },
+            {
+              id: 'd_stretch', type: 'activity', time: '11:00',
+              title: 'Gentle seated exercises', titleHi: 'आसान बैठकर व्यायाम',
+              steps: ['Sit in a sturdy chair with feet flat.', 'Slowly open & close hands 8 times.', 'Lift & relax shoulders 6 times.', 'Stop immediately if dizzy or in pain.'],
+              stepsHi: ['मज़बूत कुर्सी पर बैठें।', 'हाथ धीरे-धीरे 8 बार खोलें व बंद करें।', 'कंधे 6 बार ऊपर-नीचे करें।', 'दर्द या चक्कर आने पर तुरंत रुकें।']
+            },
+            {
+              id: 'd_lunch', type: 'activity', time: '13:00',
+              title: 'Lunch & rest', titleHi: 'दोपहर का खाना व आराम',
+              steps: ['Wash hands before eating.', 'Eat slowly while sitting upright.', 'Drink water and rest calmly.'],
+              stepsHi: ['खाने से पहले हाथ धोएं।', 'सीधे बैठकर आराम से खाएं।', 'पानी पिएं और आराम करें।']
+            },
+            {
+              id: 'm_pm', type: 'med', sample: true, time: '20:30',
+              title: 'Evening Medicine', titleHi: 'रात की दवाई (उदाहरण)',
+              cue: 'Small tablet · after dinner (edit in Today)',
+              steps: ['Confirm you have not taken this dose yet.', 'Take with plain water after dinner.', 'Tap "I Took This" to lock today’s time.'],
+              stepsHi: ['जांच लें कि आज यह खुराक पहले नहीं ली गई।', 'खाने के बाद पानी के साथ लें।', 'लेने के बाद "दवाई ले ली" दबाएं।']
+            },
+            {
+              id: 'd_bed', type: 'activity', time: '21:30',
+              title: 'Bedtime safety check', titleHi: 'सोने से पहले जांच',
+              steps: ['Use the washroom before sleep.', 'Keep glasses, water, and phone on the side table.', 'Leave a soft night light on.'],
+              stepsHi: ['सोने से पहले बाथरूम हो आएं।', 'चश्मा, पानी और फ़ोन पास रखें।', 'रात की हल्की लाइट चालू रखें।']
+            }
+          ],
+          logs: {},       // { 'YYYY-MM-DD': { done: { [id]: '8:45 AM' }, water: 0, lastWaterAt: '' } }
+          later: [],      // [{ id, text, date, time, note, doneAt }]
+          people: [
+            { id: 'p1', name: 'Primary Caregiver', relation: 'Family', phone: '', note: 'Edit name, phone & photo in Privacy tab', photo: '' }
+          ],
+          items: [
+            { id: 'i1', item: 'Reading Glasses', location: 'Bedside table (edit in Privacy tab)' },
+            { id: 'i2', item: 'Water Bottle', location: 'Living room table' }
+          ],
+          reminded: {}
+        };
+      }
+
+      /* ---------------- RUNTIME STATE (WIPED ON LOCK) ---------------- */
+      let vaultData = null;
+      let activePasscode = null;
+      let currentTab = 'today';
+      let draftLaterDate = '';
+      let showDoneLater = false;
+      let wrongTries = 0;
+      let lockoutUntil = 0;
+      let eraseArmed = false;
+      let forgotArmed = false;
+      let idleTimer = null;
+      let assistantAnswer = null;
+      let micActive = false;
+      let recognition = null;
+
+      /* ---------------- HELPERS ---------------- */
+      function dKey(offset) {
+        const d = new Date();
+        if (offset) d.setDate(d.getDate() + offset);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function nowTime() { return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+      function parseHHMM(s) { if (!s || s.indexOf(':') === -1) return 9999; const p = s.split(':').map(Number); return (p[0] || 0) * 60 + (p[1] || 0); }
+      function fmtHHMM(s) {
+        if (!s || s.indexOf(':') === -1) return '';
+        const p = s.split(':').map(Number); const d = new Date(); d.setHours(p[0] || 0, p[1] || 0, 0, 0);
+        return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      }
+      function fmtDateNice(ds) {
+        if (!ds) return '';
+        if (ds === dKey(0)) return tr('todayTag');
+        if (ds === dKey(1)) return tr('tomorrowTag');
+        const p = ds.split('-').map(Number);
+        return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(uiPrefs.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+      }
+      function getOri() {
+        const d = new Date(); const h = d.getHours();
+        const pk = h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
+        const loc = uiPrefs.lang === 'hi' ? 'hi-IN' : 'en-IN';
+        return {
+          weekday: d.toLocaleDateString(loc, { weekday: 'long' }),
+          date: d.toLocaleDateString(loc, { day: 'numeric', month: 'long' }),
+          time: d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }),
+          part: tr('parts')[pk]
+        };
+      }
+      function ensureDayLog(k) {
+        if (!vaultData.logs[k]) vaultData.logs[k] = { done: {}, water: 0, lastWaterAt: '' };
+        if (!vaultData.logs[k].done) vaultData.logs[k].done = {};
+        return vaultData.logs[k];
+      }
+      function itemTitle(it) { return uiPrefs.lang === 'hi' ? (it.titleHi || it.title) : it.title; }
+      function itemSteps(it) {
+        const arr = uiPrefs.lang === 'hi' ? (it.stepsHi && it.stepsHi.length ? it.stepsHi : it.steps) : it.steps;
+        return arr && arr.length ? arr : [itemTitle(it)];
+      }
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function toast(msg) {
+        const w = document.getElementById('toast-wrap');
+        const el = document.createElement('div');
+        el.className = 'toast-msg'; el.textContent = msg;
+        w.appendChild(el);
+        setTimeout(function () { el.style.transition = 'opacity 0.25s'; el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 260); }, 2700);
+      }
+      function speak(text) {
+        if (!text) return;
+        try {
+          if (!('speechSynthesis' in window)) { toast(text); return; }
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = uiPrefs.lang === 'hi' ? 'hi-IN' : 'en-IN';
+          u.rate = 0.84;
+          window.speechSynthesis.speak(u);
+        } catch (e) { toast(text); }
+      }
+      function icon(name, size) {
+        const s = size || 22;
+        const p = {
+          today: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+          later: '<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/>',
+          ask: '<path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><path d="M12 7v2M12 13h.01"/>',
+          privacy: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+          lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+          check: '<path d="M20 6 9 17l-5-5"/>',
+          volume: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
+          mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/>',
+          edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+          trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+          pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+          water: '<path d="M12 2.7c0 0-6.5 6.8-6.5 11.5a6.5 6.5 0 0 0 13 0c0-4.7-6.5-11.5-6.5-11.5Z"/>',
+          phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.46-1.22a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92z"/>',
+          pin: '<path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/>',
+          home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>',
+          download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+          upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+          copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+          printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>'
+        };
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (p[name] || p.today) + '</svg>';
+      }
+
+      /* ---------------- AUTO-LOCK DISABLED (NO LOGIN SCREEN) ---------------- */
+      function resetIdle() {}
+      function lockVault() {}
+
+      /* ---------------- MODALS ---------------- */
+      function openModal(html) {
+        document.getElementById('modal-body').innerHTML = html;
+        document.getElementById('modal-backdrop').classList.remove('hidden');
+      }
+      function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+      document.getElementById('modal-backdrop').addEventListener('click', function (e) {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+
+      function openSosModal() {
+        let calls = '<a href="tel:108" class="btn btn-danger btn-block">' + icon('phone', 18) + '<span>' + esc(tr('callEmergency')) + '</span></a>';
+        if (vaultData) {
+          vaultData.people.forEach(function (p) {
+            if (p.phone) {
+              calls += '<a href="tel:' + esc(p.phone) + '" class="btn btn-soft btn-block row-between"><span>' + esc(p.name) + ' (' + esc(p.relation) + ')</span><span class="tabular text-sm muted">' + esc(p.phone) + '</span></a>';
+            }
+          });
+          if (vaultData.doctorPhone) {
+            calls += '<a href="tel:' + esc(vaultData.doctorPhone) + '" class="btn btn-soft btn-block row-between"><span>' + esc(tr('callDoctor')) + (vaultData.doctorName ? ' (' + esc(vaultData.doctorName) + ')' : '') + '</span><span class="tabular text-sm muted">' + esc(vaultData.doctorPhone) + '</span></a>';
+          }
+        }
+        const befast = BE_FAST.map(function (b) {
+          return '<div class="subtle row" style="padding:10px;align-items:flex-start;">' +
+            '<span class="befast-letter">' + b.l + '</span>' +
+            '<div><div class="font-bold text-sm">' + esc(uiPrefs.lang === 'hi' ? b.hi : b.en) + '</div><div class="text-xs muted">' + esc(uiPrefs.lang === 'hi' ? b.dHi : b.dEn) + '</div></div>' +
+          '</div>';
+        }).join('');
+        openModal(
+          '<div class="row-between"><div><h2>' + esc(tr('sosTitle')) + '</h2><p class="text-xs muted">' + esc(tr('sosSub')) + '</p></div><button type="button" id="sos-x" class="btn btn-soft btn-sm">✕</button></div>' +
+          '<div class="stack-sm">' + calls + '</div>' +
+          '<div class="subtle tint-warning stack-sm"><div class="font-bold text-sm">BE-FAST</div><div class="befast-grid">' + befast + '</div></div>' +
+          '<p class="text-xs muted">' + esc(tr('disclaimer')) + '</p>'
+        );
+        document.getElementById('sos-x').addEventListener('click', closeModal);
+      }
+
+      /* ---------------- CHROME ---------------- */
+      function updateChrome() {
+        document.documentElement.setAttribute('data-scale', uiPrefs.scale);
+        document.getElementById('scale-btn').textContent = uiPrefs.scale === 'normal' ? 'A' : uiPrefs.scale === 'large' ? 'A+' : 'A++';
+        document.getElementById('lang-btn').textContent = uiPrefs.lang === 'en' ? 'EN/हिं' : 'हिं/EN';
+        document.getElementById('sos-btn').innerHTML = icon('phone', 13) + '<span>' + esc(tr('helpBtn')) + '</span>';
+        document.getElementById('hdr-badge').innerHTML = icon('privacy', 11) + '<span>' + esc(tr('privateOffline')) + '</span>';
+
+        const lockBtn = document.getElementById('lock-now-btn');
+        if (lockBtn) lockBtn.classList.add('hidden');
+
+        const bnav = document.getElementById('bottom-nav');
+        bnav.classList.remove('hidden');
+        bnav.querySelectorAll('.nav-btn').forEach(function (btn) {
+          const tab = btn.getAttribute('data-tab');
+          btn.className = 'nav-btn' + (tab === currentTab ? ' active' : '');
+          btn.innerHTML = icon(tab, 21) + '<span>' + esc(tr('tabs')[tab]) + '</span>';
+        });
+      }
+
+      /* ---------------- TAB 1: TODAY ---------------- */
+      function renderToday() {
+        const ori = getOri();
+        const tk = dKey(0);
+        const log = ensureDayLog(tk);
+        const sorted = vaultData.daily.slice().sort(function (a, b) { return parseHHMM(a.time) - parseHHMM(b.time); });
+        const dueLater = vaultData.later.filter(function (x) { return !x.doneAt && x.date === tk; });
+        const nextDaily = sorted.find(function (d) { return !log.done[d.id]; });
+        const wPct = Math.min(100, Math.round((log.water / Math.max(1, vaultData.waterGoal)) * 100));
+
+        let hero = '';
+        if (dueLater.length > 0) {
+          const it = dueLater[0];
+          hero = '<div class="card tint-warning stack-sm">' +
+            '<div class="row-between">' +
+              '<span class="badge" style="background:var(--warning);color:#fff;">' + esc(tr('savedForToday')) + (it.time ? ' · ' + esc(fmtHHMM(it.time)) : '') + '</span>' +
+              '<button type="button" data-speak="' + esc(it.text) + '" class="btn btn-soft btn-sm">' + icon('volume', 16) + '<span>' + esc(tr('listen')) + '</span></button>' +
+            '</div>' +
+            '<div class="text-2xl font-bold">' + esc(it.text) + '</div>' +
+            (it.note ? '<p class="text-sm muted">' + esc(it.note) + '</p>' : '') +
+            '<button type="button" data-later-done="' + esc(it.id) + '" class="btn btn-success btn-block">' + icon('check', 20) + '<span>' + esc(tr('markDone')) + '</span></button>' +
+          '</div>';
+        } else if (nextDaily) {
+          const tTitle = itemTitle(nextDaily);
+          const isMed = nextDaily.type === 'med';
+          hero = '<div class="card stack-sm" style="border:2px solid var(--primary);">' +
+            '<div class="row-between">' +
+              '<span class="text-xs font-bold tabular" style="color:var(--primary);text-transform:uppercase;letter-spacing:0.06em;">' + esc(tr('rightNow')) + ' · ' + esc(fmtHHMM(nextDaily.time)) + (isMed ? ' · ' + esc(tr('medBadge')) : '') + '</span>' +
+              '<button type="button" data-speak="' + esc(tTitle + (nextDaily.cue ? '. ' + nextDaily.cue : '')) + '" class="btn btn-soft btn-sm">' + icon('volume', 16) + '<span>' + esc(tr('listen')) + '</span></button>' +
+            '</div>' +
+            '<div class="text-2xl font-bold">' + esc(tTitle) + '</div>' +
+            (nextDaily.cue ? '<div class="text-sm muted">' + esc(nextDaily.cue) + '</div>' : '') +
+            '<div class="grid-2">' +
+              '<button type="button" data-guide="' + esc(nextDaily.id) + '" class="btn btn-soft">' + esc(tr('guideMe')) + '</button>' +
+              '<button type="button" data-daily-done="' + esc(nextDaily.id) + '" class="btn btn-primary">' + icon('check', 20) + '<span>' + esc(isMed ? tr('tookMed') : tr('markDone')) + '</span></button>' +
+            '</div>' +
+          '</div>';
+        } else {
+          hero = '<div class="card tint-success stack-xs" style="text-align:center;">' +
+            '<div style="width:50px;height:50px;border-radius:50%;background:var(--success);color:#fff;margin:0 auto;display:flex;align-items:center;justify-content:center;">' + icon('check', 26) + '</div>' +
+            '<h2>' + esc(tr('allDoneTitle')) + '</h2>' +
+            '<p class="text-sm muted">' + esc(tr('allDoneSub')) + '</p>' +
+          '</div>';
+        }
+
+        const rows = sorted.map(function (d) {
+          const doneAt = log.done[d.id];
+          const isMed = d.type === 'med';
+          const title = itemTitle(d);
+          return '<div class="task-item ' + (doneAt ? 'tint-success' : 'subtle') + '">' +
+            '<button type="button" data-daily-done="' + esc(d.id) + '" class="task-check ' + (doneAt ? 'done' : '') + '" aria-label="Mark done">' +
+              (doneAt ? icon('check', 22) : (isMed ? icon('pill', 19) : '')) +
+            '</button>' +
+            '<div class="grow" data-daily-done="' + esc(d.id) + '" style="cursor:pointer;">' +
+              '<div class="row-wrap" style="gap:6px;">' +
+                '<span class="font-bold">' + esc(title) + '</span>' +
+                (isMed ? '<span class="badge tint-primary" style="color:var(--primary);">' + esc(d.sample ? tr('sampleBadge') : tr('medBadge')) + '</span>' : '') +
+              '</div>' +
+              '<div class="text-xs muted tabular">' + esc(fmtHHMM(d.time)) +
+                (d.cue ? ' · ' + esc(d.cue) : '') +
+                (doneAt ? ' · <strong style="color:var(--success)">' + esc(isMed ? tr('takenAt') : tr('doneAt')) + ' ' + esc(doneAt) + '</strong>' : '') +
+              '</div>' +
+            '</div>' +
+            '<button type="button" data-guide="' + esc(d.id) + '" class="btn btn-soft btn-sm" aria-label="Guide">' + icon('volume', 15) + '</button>' +
+            '<button type="button" data-edit-daily="' + esc(d.id) + '" class="btn btn-soft btn-sm" aria-label="Edit">' + icon('edit', 15) + '</button>' +
+          '</div>';
+        }).join('');
+
+        return '<main class="container fade-in stack">' +
+          '<div class="card row-between">' +
+            '<div>' +
+              '<div class="text-xs font-bold" style="color:var(--primary);text-transform:uppercase;letter-spacing:0.06em;">' + esc(ori.part) + (vaultData.patientName ? ' · ' + esc(vaultData.patientName) : '') + '</div>' +
+              '<h1>' + esc(ori.weekday) + ', ' + esc(ori.date) + '</h1>' +
+              (vaultData.homeInfo ? '<div class="text-xs muted row" style="gap:5px;margin-top:3px;">' + icon('home', 13) + '<span>' + esc(vaultData.homeInfo) + '</span></div>' : '') +
+            '</div>' +
+            '<div id="live-clock" class="text-2xl font-bold tabular">' + esc(ori.time) + '</div>' +
+          '</div>' +
+
+          (vaultData.todayNote ? '<div class="subtle tint-warning stack-xs"><div class="text-xs font-bold" style="text-transform:uppercase;letter-spacing:0.05em;">' + esc(tr('todayNoteLabel')) + '</div><div class="font-semibold">' + esc(vaultData.todayNote) + '</div></div>' : '') +
+
+          hero +
+
+          // Compact water tracker strip
+          '<div class="card stack-sm">' +
+            '<div class="row-between">' +
+              '<div class="row" style="gap:10px;"><span style="color:var(--primary)">' + icon('water', 22) + '</span>' +
+                '<div><div class="font-bold">' + esc(tr('waterTitle')) + '</div><div class="text-xs muted tabular">' + log.water + ' / ' + vaultData.waterGoal + ' ' + esc(tr('glasses')) + ' · ' + esc(log.lastWaterAt ? tr('lastGlassAt') + ' ' + log.lastWaterAt : tr('noGlassYet')) + '</div></div>' +
+              '</div>' +
+              '<button type="button" id="water-plus-btn" class="btn btn-primary btn-sm">' + esc(tr('addGlass')) + '</button>' +
+            '</div>' +
+            '<div class="progress-track"><div class="progress-fill" style="width:' + wPct + '%"></div></div>' +
+          '</div>' +
+
+          '<div class="card stack-sm">' +
+            '<h2>' + esc(tr('dailyListTitle')) + '</h2>' +
+            '<div class="stack-sm">' + rows + '</div>' +
+            '<button type="button" id="add-daily-btn" class="btn btn-soft btn-block">' + esc(tr('addDailyBtn')) + '</button>' +
+          '</div>' +
+        '</main>';
+      }
+
+      /* ---------------- TAB 2: SAVE FOR LATER ---------------- */
+      function renderLaterRow(it) {
+        const done = Boolean(it.doneAt);
+        const badge = it.date ? fmtDateNice(it.date) + (it.time ? ' · ' + fmtHHMM(it.time) : '') : tr('qNoDate');
+        return '<div class="task-item ' + (done ? 'tint-success' : 'subtle') + '">' +
+          '<button type="button" data-later-toggle="' + esc(it.id) + '" class="task-check ' + (done ? 'done' : '') + '" aria-label="Toggle done">' + (done ? icon('check', 20) : '') + '</button>' +
+          '<div class="grow">' +
+            '<div class="font-bold" style="' + (done ? 'text-decoration:line-through;opacity:0.75;' : '') + '">' + esc(it.text) + '</div>' +
+            '<div class="text-xs muted tabular">' + esc(badge) + (it.note ? ' · ' + esc(it.note) : '') + '</div>' +
+          '</div>' +
+          '<button type="button" data-speak="' + esc(it.text) + '" class="btn btn-soft btn-sm" aria-label="Listen">' + icon('volume', 15) + '</button>' +
+          '<button type="button" data-later-del="' + esc(it.id) + '" class="btn btn-danger-soft btn-sm" aria-label="Delete">' + icon('trash', 15) + '</button>' +
+        '</div>';
+      }
+
+      function renderLater() {
+        const soonLimit = dKey(7);
+        const active = vaultData.later.filter(function (x) { return !x.doneAt; }).sort(function (a, b) {
+          return (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99');
+        });
+        const coming = active.filter(function (x) { return x.date && x.date <= soonLimit; });
+        const future = active.filter(function (x) { return x.date && x.date > soonLimit; });
+        const notes = active.filter(function (x) { return !x.date; });
+        const completed = vaultData.later.filter(function (x) { return Boolean(x.doneAt); });
+
+        return '<main class="container fade-in stack">' +
+          '<div class="stack-xs"><h1>' + esc(tr('laterTitle')) + '</h1><p class="muted text-sm">' + esc(tr('laterSub')) + '</p></div>' +
+          '<form id="later-form" class="card stack-sm">' +
+            '<div class="field"><label for="l-text">' + esc(tr('whatLbl')) + '</label>' +
+              '<div class="row"><input id="l-text" class="input grow" required maxlength="160" placeholder="' + esc(tr('whatPlaceholder')) + '"/><button type="button" id="l-mic" class="btn ' + (micActive ? 'btn-danger-soft' : 'btn-soft') + '" style="flex-shrink:0;">' + icon('mic', 18) + '<span>' + esc(micActive ? tr('listening') : tr('speak')) + '</span></button></div>' +
+            '</div>' +
+            '<div class="field"><label>' + esc(tr('whenLbl')) + '</label>' +
+              '<div class="grid-4">' +
+                '<button type="button" data-qdate="' + dKey(1) + '" class="chip ' + (draftLaterDate === dKey(1) ? 'selected' : '') + '">' + esc(tr('qTomorrow')) + '</button>' +
+                '<button type="button" data-qdate="' + dKey(3) + '" class="chip ' + (draftLaterDate === dKey(3) ? 'selected' : '') + '">' + esc(tr('q3Days')) + '</button>' +
+                '<button type="button" data-qdate="' + dKey(7) + '" class="chip ' + (draftLaterDate === dKey(7) ? 'selected' : '') + '">' + esc(tr('qNextWeek')) + '</button>' +
+                '<button type="button" data-qdate="" class="chip ' + (draftLaterDate === '' ? 'selected' : '') + '">' + esc(tr('qNoDate')) + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label for="l-date">' + esc(tr('pickDate')) + '</label><input id="l-date" class="input" type="date" value="' + esc(draftLaterDate) + '"/></div>' +
+              '<div class="field"><label for="l-time">' + esc(tr('optTime')) + '</label><input id="l-time" class="input" type="time"/></div>' +
+            '</div>' +
+            '<div class="field"><label for="l-note">' + esc(tr('optNote')) + '</label><input id="l-note" class="input" maxlength="200"/></div>' +
+            '<button type="submit" class="btn btn-primary btn-block">' + icon('lock', 18) + '<span>' + esc(tr('saveSecure')) + '</span></button>' +
+          '</form>' +
+          (active.length === 0 ? '<div class="card subtle muted text-sm" style="text-align:center;">' + esc(tr('emptyLater')) + '</div>' : '') +
+          (coming.length ? '<div class="card stack-sm"><h2>' + esc(tr('comingUp')) + '</h2>' + coming.map(renderLaterRow).join('') + '</div>' : '') +
+          (future.length ? '<div class="card stack-sm"><h2>' + esc(tr('futureDates')) + '</h2>' + future.map(renderLaterRow).join('') + '</div>' : '') +
+          (notes.length ? '<div class="card stack-sm"><h2>' + esc(tr('savedNotes')) + '</h2>' + notes.map(renderLaterRow).join('') + '</div>' : '') +
+          (completed.length ? '<div class="card stack-sm"><div class="row-between"><h2>' + esc(tr('completed')) + ' (' + completed.length + ')</h2><button type="button" id="toggle-done-later" class="btn btn-soft btn-sm">' + esc(showDoneLater ? tr('hideDone') : tr('showDone')) + '</button></div>' + (showDoneLater ? completed.map(renderLaterRow).join('') : '') + '</div>' : '') +
+        '</main>';
+      }
+
+      /* ---------------- TAB 3: ASK & REMEMBER ---------------- */
+      function buildAnswer(query) {
+        const q = (query || '').toLowerCase();
+        const ori = getOri();
+        const log = ensureDayLog(dKey(0));
+        const hi = uiPrefs.lang === 'hi';
+
+        if (q === '__date' || /day|date|time|today|din|samay|tarikh|आज|दिन|समय/.test(q)) {
+          return hi
+            ? 'आज ' + ori.weekday + ', ' + ori.date + ' है। अभी ' + ori.part + ' के ' + ori.time + ' बजे हैं। ' + (vaultData.homeInfo || '')
+            : 'Today is ' + ori.weekday + ', ' + ori.date + '. It is ' + ori.part.toLowerCase() + ', ' + ori.time + '. ' + (vaultData.homeInfo || '');
+        }
+        if (q === '__meds' || /med|pill|tablet|dose|dawa|goli|दवा|गोली/.test(q)) {
+          const meds = vaultData.daily.filter(function (d) { return d.type === 'med'; });
+          const taken = meds.filter(function (m) { return log.done[m.id]; });
+          const left = meds.filter(function (m) { return !log.done[m.id]; });
+          if (hi) {
+            return (taken.length ? 'आपने आज ये दवाइयाँ ले ली हैं: ' + taken.map(function (m) { return itemTitle(m) + ' (' + log.done[m.id] + ')'; }).join(', ') + '। ' : 'आज अभी कोई दवाई दर्ज नहीं है। ') +
+              (left.length ? 'बाकी हैं: ' + left.map(function (m) { return itemTitle(m) + ' (' + fmtHHMM(m.time) + ')'; }).join(', ') + '।' : 'आज की सभी दवाइयाँ पूरी हैं!');
+          }
+          return (taken.length ? 'Yes, taken today: ' + taken.map(function (m) { return itemTitle(m) + ' at ' + log.done[m.id]; }).join(', ') + '. ' : 'No medicines marked taken yet today. ') +
+            (left.length ? 'Still coming up: ' + left.map(function (m) { return itemTitle(m) + ' at ' + fmtHHMM(m.time); }).join(', ') + '.' : 'All medicines for today are done!');
+        }
+        if (q === '__water' || /water|drink|pani|paani|पानी/.test(q)) {
+          return hi
+            ? 'आज आपने ' + log.water + ' गिलास पानी पिया है (लक्ष्य: ' + vaultData.waterGoal + ')। ' + (log.lastWaterAt ? 'पिछला गिलास ' + log.lastWaterAt + ' पर।' : '')
+            : 'You have had ' + log.water + ' of ' + vaultData.waterGoal + ' glasses of water today.' + (log.lastWaterAt ? ' Last glass was at ' + log.lastWaterAt + '.' : '');
+        }
+        if (q === '__later' || /later|save|appoint|bill|remind|आगे|सेव|डॉक्टर/.test(q)) {
+          const open = vaultData.later.filter(function (x) { return !x.doneAt; }).slice(0, 5);
+          if (!open.length) return hi ? 'आगे के लिए अभी कुछ सेव नहीं है।' : 'Nothing is saved in Later right now.';
+          const list = open.map(function (x) { return x.text + (x.date ? ' (' + fmtDateNice(x.date) + ')' : ''); }).join('; ');
+          return (hi ? 'आपने ये बातें सेव की हैं: ' : 'Here is what you saved: ') + list + '.';
+        }
+        if (q === '__items' || /glass|where|key|stick|wallet|chashma|kahan|चश्मा|कहाँ|सामान/.test(q)) {
+          if (!vaultData.items.length) return hi ? 'सामान की सूची अभी खाली है।' : 'No items added yet. You can add them under Privacy.';
+          return (hi ? 'सामान यहाँ रखा है: ' : 'Where things are kept: ') + vaultData.items.map(function (i) { return i.item + ' → ' + i.location; }).join('. ') + '.';
+        }
+        // Default: next activity
+        const next = vaultData.daily.slice().sort(function (a, b) { return parseHHMM(a.time) - parseHHMM(b.time); }).find(function (d) { return !log.done[d.id]; });
+        if (!next) return hi ? 'आज के सभी काम पूरे हो चुके हैं! आराम से रहें।' : 'All daily activities for today are done! Rest comfortably.';
+        return hi
+          ? 'आपका अगला काम है: "' + itemTitle(next) + '" (' + fmtHHMM(next.time) + ')।'
+          : 'Your next activity is "' + itemTitle(next) + '" at ' + fmtHHMM(next.time) + '.';
+      }
+
+      function renderAsk() {
+        const peopleHtml = vaultData.people.map(function (p) {
+          const init = (p.name || '?').split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
+          return '<div class="subtle row" style="gap:12px;">' +
+            (p.photo
+              ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '" class="avatar"/>'
+              : '<div class="avatar tint-primary" style="color:var(--primary);">' + esc(init) + '</div>') +
+            '<div class="grow"><div class="font-bold">' + esc(p.name) + '</div><div class="text-xs font-bold" style="color:var(--primary);">' + esc(p.relation) + '</div>' + (p.note ? '<div class="text-xs muted">' + esc(p.note) + '</div>' : '') + '</div>' +
+            (p.phone ? '<a href="tel:' + esc(p.phone) + '" class="btn btn-primary btn-sm">' + icon('phone', 15) + '<span>' + esc(tr('callBtn')) + '</span></a>' : '') +
+          '</div>';
+        }).join('');
+
+        const itemsHtml = vaultData.items.map(function (it) {
+          return '<div class="subtle row" style="gap:10px;"><span style="color:var(--warning)">' + icon('pin', 19) + '</span><div><div class="font-bold text-sm">' + esc(it.item) + '</div><div class="text-xs muted">' + esc(it.location) + '</div></div></div>';
+        }).join('');
+
+        return '<main class="container fade-in stack">' +
+          '<div class="stack-xs"><h1>' + esc(tr('askTitle')) + '</h1><p class="muted text-sm">' + esc(tr('askSub')) + '</p></div>' +
+
+          (assistantAnswer ? '<div class="card stack-sm" style="border:2px solid var(--primary);">' +
+            '<div class="text-xs font-bold muted">' + esc(assistantAnswer.q) + '</div>' +
+            '<div class="text-xl font-bold">' + esc(assistantAnswer.a) + '</div>' +
+            '<div class="row"><button type="button" id="ans-listen" class="btn btn-primary btn-sm">' + icon('volume', 16) + '<span>' + esc(tr('listen')) + '</span></button><button type="button" id="ans-clear" class="btn btn-soft btn-sm">✕</button></div>' +
+          '</div>' : '') +
+
+          '<form id="ask-form" class="card row-wrap">' +
+            '<input id="ask-input" class="input grow" placeholder="' + esc(tr('askPlaceholder')) + '"/>' +
+            '<button type="button" id="ask-mic" class="btn ' + (micActive ? 'btn-danger-soft' : 'btn-soft') + '">' + icon('mic', 18) + '<span>' + esc(micActive ? tr('listening') : tr('speak')) + '</span></button>' +
+            '<button type="submit" class="btn btn-primary">' + esc(tr('askBtn')) + '</button>' +
+          '</form>' +
+
+          '<div class="grid-2">' + tr('quickQs').map(function (q) {
+            return '<button type="button" data-q="' + q.id + '" class="btn btn-soft" style="justify-content:flex-start;text-align:left;">' + icon('ask', 18) + '<span>' + esc(q.label) + '</span></button>';
+          }).join('') + '</div>' +
+
+          '<div class="card stack-sm"><h2>' + esc(tr('whereThingsTitle')) + '</h2><div class="grid-2">' + itemsHtml + '</div></div>' +
+          '<div class="card stack-sm"><h2>' + esc(tr('familyPeopleTitle')) + '</h2><div class="stack-sm">' + peopleHtml + '</div></div>' +
+        '</main>';
+      }
+
+      /* ---------------- TAB 4: PRIVACY, SECURITY & SETUP ---------------- */
+      function buildSummary() {
+        const ori = getOri(); const log = ensureDayLog(dKey(0));
+        const lines = [
+          'PunarSmriti Daily Summary — ' + (vaultData.patientName || 'Patient'),
+          ori.weekday + ', ' + ori.date + ' (' + ori.time + ')',
+          'Water: ' + log.water + ' / ' + vaultData.waterGoal + ' glasses' + (log.lastWaterAt ? ' (last ' + log.lastWaterAt + ')' : ''),
+          '---'
+        ];
+        vaultData.daily.slice().sort(function (a, b) { return parseHHMM(a.time) - parseHHMM(b.time); }).forEach(function (d) {
+          lines.push((log.done[d.id] ? '[✓ ' + log.done[d.id] + '] ' : '[ ] ') + d.title + ' (' + fmtHHMM(d.time) + ')');
+        });
+        const openLater = vaultData.later.filter(function (x) { return !x.doneAt; });
+        if (openLater.length) {
+          lines.push('Saved for Later:');
+          openLater.forEach(function (x) { lines.push('  - ' + x.text + (x.date ? ' [' + x.date + ']' : '')); });
+        }
+        return lines.join('\n');
+      }
+
+      function renderPrivacy() {
+        const storageMsg = storageAvailable
+          ? (uiPrefs.lang === 'hi' ? 'डेटा सुरक्षित रूप से इसी ब्राउज़र/डिवाइस में सेव होता है।' : 'Data saves locally on this device only.')
+          : (uiPrefs.lang === 'hi' ? 'प्रीव्यू मोड में स्टोरेज अस्थायी है (बैकअप डाउनलोड करें)।' : 'Preview sandbox limits storage — use Download Backup to keep a copy.');
+
+        return '<main class="container fade-in stack">' +
+          '<div class="stack-xs"><h1>' + esc(tr('privacyTitle')) + '</h1><p class="muted text-sm">' + esc(tr('privacySub')) + '</p></div>' +
+
+          // Clear Privacy Status Card
+          '<div class="card tint-success stack-xs">' +
+            '<div class="row"><span style="color:var(--success)">' + icon('privacy', 26) + '</span>' +
+              '<div><h2>' + esc(tr('privateOffline')) + '</h2><div class="text-xs muted">' + esc(tr('netZero')) + '</div></div>' +
+            '</div>' +
+            '<p class="text-sm muted" style="padding-top:4px;">' + esc(storageMsg) + '</p>' +
+          '</div>' +
+
+          // Collapsible patient & care settings
+          '<details class="panel"><summary>' + esc(tr('settingsSection')) + '</summary><div class="panel-body">' +
+            '<form id="settings-form" class="stack-sm">' +
+              '<div class="grid-2">' +
+                '<div class="field"><label>' + esc(tr('nameLbl')) + '</label><input id="s-name" class="input" value="' + esc(vaultData.patientName) + '"/></div>' +
+                '<div class="field"><label>' + esc(tr('waterGoalLbl')) + '</label><input id="s-wgoal" class="input" type="number" min="4" max="14" value="' + esc(vaultData.waterGoal) + '"/></div>' +
+              '</div>' +
+              '<div class="field"><label>' + esc(tr('homeLbl')) + '</label><input id="s-home" class="input" value="' + esc(vaultData.homeInfo) + '"/></div>' +
+              '<div class="field"><label>' + esc(tr('noteLbl')) + '</label><input id="s-note" class="input" value="' + esc(vaultData.todayNote) + '"/></div>' +
+              '<div class="grid-2">' +
+                '<div class="field"><label>' + esc(tr('docNameLbl')) + '</label><input id="s-dname" class="input" value="' + esc(vaultData.doctorName) + '"/></div>' +
+                '<div class="field"><label>' + esc(tr('docPhoneLbl')) + '</label><input id="s-dphone" class="input" type="tel" value="' + esc(vaultData.doctorPhone) + '"/></div>' +
+              '</div>' +
+              '<label class="row text-sm font-semibold" style="cursor:pointer;"><input id="s-audio" type="checkbox" ' + (vaultData.audioReminders ? 'checked' : '') + ' style="width:20px;height:20px;accent-color:var(--primary);"/><span>' + esc(tr('audioRemLbl')) + '</span></label>' +
+              '<button type="submit" class="btn btn-primary btn-block">' + esc(tr('save')) + '</button>' +
+            '</form>' +
+          '</div></details>' +
+
+          '<details class="panel"><summary>' + esc(tr('managePeople')) + '</summary><div class="panel-body stack-sm">' +
+            vaultData.people.map(function (p) {
+              return '<div class="subtle row-between"><div class="grow"><strong>' + esc(p.name) + '</strong> <span class="text-xs muted">(' + esc(p.relation) + ')</span><div class="text-xs muted">' + esc(p.phone || '') + (p.photo ? ' · Photo' : '') + '</div></div><button type="button" data-del-p="' + esc(p.id) + '" class="btn btn-danger-soft btn-sm">' + icon('trash', 14) + '</button></div>';
+            }).join('') +
+            '<form id="add-p-form" class="stack-sm"><div class="grid-2">' +
+              '<input id="np-name" class="input" required placeholder="Name"/><input id="np-rel" class="input" required placeholder="Relation"/>' +
+              '<input id="np-phone" class="input" type="tel" placeholder="Phone"/><input id="np-note" class="input" placeholder="Short note"/>' +
+            '</div><label class="text-xs font-semibold muted">Optional photo: <input id="np-photo" type="file" accept="image/*"/></label>' +
+            '<button type="submit" class="btn btn-primary btn-block">+ Add Person</button></form>' +
+          '</div></details>' +
+
+          '<details class="panel"><summary>' + esc(tr('manageItems')) + '</summary><div class="panel-body stack-sm">' +
+            vaultData.items.map(function (i) {
+              return '<div class="subtle row-between"><div class="text-sm grow"><strong>' + esc(i.item) + '</strong> <span class="muted">→ ' + esc(i.location) + '</span></div><button type="button" data-del-i="' + esc(i.id) + '" class="btn btn-danger-soft btn-sm">' + icon('trash', 14) + '</button></div>';
+            }).join('') +
+            '<form id="add-i-form" class="grid-2"><input id="ni-name" class="input" required placeholder="Item (e.g., Keys)"/><input id="ni-loc" class="input" required placeholder="Where kept"/><button type="submit" class="btn btn-primary" style="grid-column:1/-1;">+ Add Item</button></form>' +
+          '</div></details>' +
+
+          '<details class="panel"><summary>' + esc(tr('summaryTitle')) + '</summary><div class="panel-body stack-sm">' +
+            '<pre class="summary-pre mono">' + esc(buildSummary()) + '</pre>' +
+            '<div class="grid-2 no-print"><button type="button" id="copy-sum" class="btn btn-soft">' + icon('copy', 16) + '<span>' + esc(tr('copyBtn')) + '</span></button><button type="button" id="print-sum" class="btn btn-soft">' + icon('printer', 16) + '<span>' + esc(tr('printBtn')) + '</span></button></div>' +
+          '</div></details>' +
+
+          '<div class="card stack-sm"><h2>' + esc(tr('backupTitle')) + '</h2><p class="text-sm muted">' + esc(uiPrefs.lang === 'hi' ? 'अपनी सभी यादों व दवाइयों की बैकअप फ़ाइल सेव करें या वापस लाएं। (चाहें तो फ़ाइल पर पासवर्ड भी लगा सकते हैं।)' : 'Save or restore a local backup file. Optionally encrypt the backup file with a password (AES-256-GCM).') + '</p>' +
+            '<div class="grid-2"><button type="button" id="export-btn" class="btn btn-soft">' + icon('download', 17) + '<span>' + esc(tr('exportBtn')) + '</span></button><button type="button" id="import-btn" class="btn btn-soft">' + icon('upload', 17) + '<span>' + esc(tr('importBtn')) + '</span></button></div>' +
+          '</div>' +
+
+          '<div class="card stack-sm"><h2>' + esc(tr('resetTitle')) + '</h2>' +
+            '<div class="grid-2"><button type="button" id="reset-today" class="btn btn-soft">' + esc(tr('resetTodayBtn')) + '</button><button type="button" id="erase-all" class="btn btn-danger-soft">' + esc(eraseArmed ? tr('confirmErase') : tr('eraseAllBtn')) + '</button></div>' +
+          '</div>' +
+
+          '<p class="text-xs muted" style="text-align:center;">' + esc(tr('disclaimer')) + '</p>' +
+        '</main>';
+      }
+
+      /* ---------------- MAIN RENDER (DIRECT — NO LOGIN PAGE) ---------------- */
+      function render() {
+        updateChrome();
+        const root = document.getElementById('root-view');
+        if (currentTab === 'today') root.innerHTML = renderToday();
+        else if (currentTab === 'later') root.innerHTML = renderLater();
+        else if (currentTab === 'ask') root.innerHTML = renderAsk();
+        else root.innerHTML = renderPrivacy();
+        bindApp();
+      }
+
+      /* ---------------- STEP-BY-STEP GUIDE MODAL ---------------- */
+      function openGuide(id) {
+        const it = vaultData.daily.find(function (d) { return d.id === id; });
+        if (!it) return;
+        const steps = itemSteps(it);
+        let idx = 0;
+        const draw = function () {
+          const last = idx >= steps.length - 1;
+          const pct = Math.round(((idx + 1) / steps.length) * 100);
+          openModal(
+            '<div class="row-between"><div><div class="text-xs font-bold" style="color:var(--primary);text-transform:uppercase;">' + esc(tr('stepOf')) + ' ' + (idx + 1) + ' ' + esc(tr('of')) + ' ' + steps.length + '</div><h2>' + esc(itemTitle(it)) + '</h2></div><button type="button" id="gm-x" class="btn btn-soft btn-sm">✕</button></div>' +
+            '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+            '<div class="subtle stack-sm" style="text-align:center;padding:24px 16px;">' +
+              '<div class="text-xl font-bold">' + esc(steps[idx]) + '</div>' +
+              '<button type="button" id="gm-sp" class="btn btn-soft btn-sm">' + icon('volume', 16) + '<span>' + esc(tr('listen')) + '</span></button>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<button type="button" id="gm-prev" class="btn btn-soft" ' + (idx === 0 ? 'disabled style="opacity:0.45;"' : '') + '>' + esc(tr('back')) + '</button>' +
+              '<button type="button" id="gm-next" class="btn ' + (last ? 'btn-success' : 'btn-primary') + '">' + esc(last ? tr('finish') : tr('nextStep')) + '</button>' +
+            '</div>'
+          );
+          speak(steps[idx]);
+          document.getElementById('gm-x').addEventListener('click', closeModal);
+          document.getElementById('gm-sp').addEventListener('click', function () { speak(steps[idx]); });
+          document.getElementById('gm-prev').addEventListener('click', function () { if (idx > 0) { idx--; draw(); } });
+          document.getElementById('gm-next').addEventListener('click', function () {
+            if (!last) { idx++; draw(); }
+            else { closeModal(); handleCompleteDaily(it.id); }
+          });
+        };
+        draw();
+      }
+
+      /* ---------------- DAILY EDITOR & COMPLETE (WITH DOUBLE-DOSE LOCK) ---------------- */
+      async function handleCompleteDaily(id) {
+        const it = vaultData.daily.find(function (d) { return d.id === id; });
+        if (!it) return;
+        const log = ensureDayLog(dKey(0));
+        if (log.done[id]) {
+          const tpl = it.type === 'med' ? tr('alreadyDoneMedMsg') : tr('alreadyDoneTaskMsg');
+          const msg = tpl.replace('{title}', itemTitle(it)).replace('{time}', log.done[id]);
+          openModal(
+            '<div class="stack-sm" style="text-align:center;">' +
+              '<div style="width:58px;height:58px;border-radius:50%;background:var(--success);color:#fff;margin:0 auto;display:flex;align-items:center;justify-content:center;">' + icon('check', 30) + '</div>' +
+              '<h2>' + esc(tr('alreadyDoneTitle')) + '</h2>' +
+              '<p class="text-lg muted">' + esc(msg) + '</p>' +
+              '<button type="button" id="ad-ok" class="btn btn-primary btn-block">' + esc(tr('okayThanks')) + '</button>' +
+            '</div>'
+          );
+          document.getElementById('ad-ok').addEventListener('click', closeModal);
+          speak(msg);
+          return;
+        }
+        log.done[id] = nowTime();
+        await saveVault();
+        toast(itemTitle(it) + ' — ' + log.done[id] + ' ✓');
+        render();
+      }
+
+      function openDailyEditor(existing) {
+        const isEdit = Boolean(existing);
+        const log = ensureDayLog(dKey(0));
+        const doneAt = isEdit ? log.done[existing.id] : '';
+        openModal(
+          '<h2>' + esc(isEdit ? tr('edit') : tr('addDailyBtn').replace('+ ', '')) + '</h2>' +
+          '<form id="de-form" class="stack-sm">' +
+            '<div class="field"><label>Type</label><div class="grid-2">' +
+              '<label class="subtle row" style="padding:10px;cursor:pointer;"><input type="radio" name="dtype" value="activity" ' + (!isEdit || existing.type !== 'med' ? 'checked' : '') + '/><span>Activity</span></label>' +
+              '<label class="subtle row" style="padding:10px;cursor:pointer;"><input type="radio" name="dtype" value="med" ' + (isEdit && existing.type === 'med' ? 'checked' : '') + '/><span>Medicine</span></label>' +
+            '</div></div>' +
+            '<div class="field"><label>Title</label><input id="de-title" class="input" required maxlength="100" value="' + esc(isEdit ? existing.title : '') + '" placeholder="e.g., Afternoon BP Tablet"/></div>' +
+            '<div class="field"><label>Time</label><input id="de-time" class="input" type="time" required value="' + esc(isEdit ? existing.time : '09:00') + '"/></div>' +
+            '<div class="field"><label>Cue / Pill appearance (optional)</label><input id="de-cue" class="input" maxlength="120" value="' + esc(isEdit ? (existing.cue || '') : '') + '" placeholder="e.g., Small blue pill after food"/></div>' +
+            '<div class="field"><label>Simple steps (one per line, optional)</label><textarea id="de-steps" class="textarea">' + esc(isEdit ? (existing.steps || []).join('\n') : '') + '</textarea></div>' +
+            '<div class="grid-2"><button type="submit" class="btn btn-primary">' + esc(tr('save')) + '</button><button type="button" id="de-cancel" class="btn btn-soft">' + esc(tr('cancel')) + '</button></div>' +
+          '</form>' +
+          (isEdit ? '<hr class="sep"/><div class="row-wrap">' +
+            (doneAt ? '<button type="button" id="de-undo" class="btn btn-soft btn-sm grow">' + esc(tr('undo')) + ' (' + esc(doneAt) + ')</button>' : '') +
+            '<button type="button" id="de-del" class="btn btn-danger-soft btn-sm grow">' + icon('trash', 15) + '<span>' + esc(tr('del')) + '</span></button>' +
+          '</div>' : '')
+        );
+        document.getElementById('de-cancel').addEventListener('click', closeModal);
+        document.getElementById('de-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const type = (document.querySelector('input[name="dtype"]:checked') || {}).value || 'activity';
+          const title = (document.getElementById('de-title').value || '').trim();
+          const time = document.getElementById('de-time').value || '09:00';
+          const cue = (document.getElementById('de-cue').value || '').trim();
+          const steps = (document.getElementById('de-steps').value || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+          if (!title) return;
+          if (isEdit) {
+            existing.type = type; existing.title = title; existing.titleHi = title; existing.time = time; existing.cue = cue; existing.sample = false;
+            existing.steps = steps.length ? steps : [title]; existing.stepsHi = existing.steps;
+          } else {
+            vaultData.daily.push({ id: 'd_' + Date.now(), type: type, time: time, title: title, titleHi: title, cue: cue, steps: steps.length ? steps : [title], stepsHi: steps.length ? steps : [title], sample: false });
+          }
+          await saveVault();
+          closeModal();
+          render();
+        });
+        if (isEdit && doneAt) {
+          document.getElementById('de-undo').addEventListener('click', async function () {
+            delete ensureDayLog(dKey(0)).done[existing.id];
+            await saveVault(); closeModal(); render();
+          });
+        }
+        if (isEdit) {
+          document.getElementById('de-del').addEventListener('click', async function () {
+            vaultData.daily = vaultData.daily.filter(function (x) { return x.id !== existing.id; });
+            await saveVault(); closeModal(); render();
+          });
+        }
+      }
+
+      /* ---------------- IMAGE COMPRESSION ---------------- */
+      function compressPhoto(file, cb) {
+        const r = new FileReader();
+        r.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const c = document.createElement('canvas'); c.width = 160; c.height = 160;
+            const m = Math.min(img.width, img.height);
+            c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 160, 160);
+            cb(c.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = ev.target.result;
+        };
+        r.readAsDataURL(file);
+      }
+
+      /* ---------------- VOICE INPUT HELPER ---------------- */
+      function startMic(targetInputId, onDoneText) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { toast(uiPrefs.lang === 'hi' ? 'इस ब्राउज़र में वॉइस टाइपिंग उपलब्ध नहीं है।' : 'Voice typing not supported in this browser.'); return; }
+        if (micActive && recognition) { try { recognition.stop(); } catch (e) {} micActive = false; render(); return; }
+        try {
+          recognition = new SR();
+          recognition.lang = uiPrefs.lang === 'hi' ? 'hi-IN' : 'en-IN';
+          micActive = true; render();
+          recognition.onresult = function (ev) {
+            const t = ev.results[0][0].transcript;
+            micActive = false;
+            if (onDoneText) onDoneText(t);
+            else { render(); const inp = document.getElementById(targetInputId); if (inp) inp.value = t; }
+          };
+          recognition.onerror = function () { micActive = false; render(); };
+          recognition.onend = function () { micActive = false; render(); };
+          recognition.start();
+        } catch (ex) { micActive = false; render(); }
+      }
+
+      /* ---------------- EVENT BINDINGS ---------------- */
+      function bindApp() {
+        const root = document.getElementById('root-view');
+
+        root.querySelectorAll('[data-speak]').forEach(function (b) {
+          b.addEventListener('click', function (e) { e.stopPropagation(); speak(b.getAttribute('data-speak')); });
+        });
+        root.querySelectorAll('[data-daily-done]').forEach(function (el) {
+          el.addEventListener('click', function () { handleCompleteDaily(el.getAttribute('data-daily-done')); });
+        });
+        root.querySelectorAll('[data-guide]').forEach(function (b) {
+          b.addEventListener('click', function () { openGuide(b.getAttribute('data-guide')); });
+        });
+        root.querySelectorAll('[data-edit-daily]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const it = vaultData.daily.find(function (x) { return x.id === b.getAttribute('data-edit-daily'); });
+            if (it) openDailyEditor(it);
+          });
+        });
+        const addDaily = document.getElementById('add-daily-btn');
+        if (addDaily) addDaily.addEventListener('click', function () { openDailyEditor(null); });
+
+        const wp = document.getElementById('water-plus-btn');
+        if (wp) wp.addEventListener('click', async function () {
+          const log = ensureDayLog(dKey(0));
+          log.water += 1; log.lastWaterAt = nowTime();
+          await saveVault();
+          toast(uiPrefs.lang === 'hi' ? 'गिलास #' + log.water + ' दर्ज हुआ।' : 'Logged glass #' + log.water + ' at ' + log.lastWaterAt);
+          render();
+        });
+
+        // Later tab
+        root.querySelectorAll('[data-qdate]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            draftLaterDate = btn.getAttribute('data-qdate');
+            const inp = document.getElementById('l-date'); if (inp) inp.value = draftLaterDate;
+            root.querySelectorAll('[data-qdate]').forEach(function (b) { b.classList.toggle('selected', b.getAttribute('data-qdate') === draftLaterDate); });
+          });
+        });
+        const lDate = document.getElementById('l-date');
+        if (lDate) lDate.addEventListener('change', function () { draftLaterDate = lDate.value; });
+        const lMic = document.getElementById('l-mic');
+        if (lMic) lMic.addEventListener('click', function () { startMic('l-text'); });
+        const lForm = document.getElementById('later-form');
+        if (lForm) lForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const text = (document.getElementById('l-text').value || '').trim();
+          const date = document.getElementById('l-date').value || '';
+          const time = document.getElementById('l-time').value || '';
+          const note = (document.getElementById('l-note').value || '').trim();
+          if (!text) return;
+          vaultData.later.push({ id: 'l_' + Date.now(), text: text, date: date, time: time, note: note, doneAt: '' });
+          await saveVault();
+          draftLaterDate = dKey(1);
+          toast(uiPrefs.lang === 'hi' ? 'सुरक्षित सेव हो गया!' : 'Saved on this device.');
+          render();
+        });
+        root.querySelectorAll('[data-later-done]').forEach(function (b) {
+          b.addEventListener('click', async function () {
+            const it = vaultData.later.find(function (x) { return x.id === b.getAttribute('data-later-done'); });
+            if (it) { it.doneAt = nowTime(); await saveVault(); toast(tr('markDone')); render(); }
+          });
+        });
+        root.querySelectorAll('[data-later-toggle]').forEach(function (b) {
+          b.addEventListener('click', async function () {
+            const it = vaultData.later.find(function (x) { return x.id === b.getAttribute('data-later-toggle'); });
+            if (it) { it.doneAt = it.doneAt ? '' : nowTime(); await saveVault(); render(); }
+          });
+        });
+        root.querySelectorAll('[data-later-del]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const id = b.getAttribute('data-later-del');
+            const it = vaultData.later.find(function (x) { return x.id === id; });
+            if (!it) return;
+            openModal(
+              '<div class="stack-sm"><h2>' + esc(tr('del')) + '?</h2><p class="muted text-sm">"' + esc(it.text) + '"</p>' +
+              '<div class="grid-2"><button type="button" id="ld-yes" class="btn btn-danger-soft">' + esc(tr('del')) + '</button><button type="button" id="ld-no" class="btn btn-soft">' + esc(tr('cancel')) + '</button></div></div>'
+            );
+            document.getElementById('ld-no').addEventListener('click', closeModal);
+            document.getElementById('ld-yes').addEventListener('click', async function () {
+              vaultData.later = vaultData.later.filter(function (x) { return x.id !== id; });
+              await saveVault(); closeModal(); render();
+            });
+          });
+        });
+        const tDone = document.getElementById('toggle-done-later');
+        if (tDone) tDone.addEventListener('click', function () { showDoneLater = !showDoneLater; render(); });
+
+        // Ask tab
+        root.querySelectorAll('[data-q]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const qid = b.getAttribute('data-q');
+            const obj = tr('quickQs').find(function (x) { return x.id === qid; });
+            const ans = buildAnswer('__' + qid);
+            assistantAnswer = { q: obj ? obj.label : qid, a: ans };
+            render(); speak(ans);
+          });
+        });
+        const askForm = document.getElementById('ask-form');
+        if (askForm) askForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const val = (document.getElementById('ask-input').value || '').trim();
+          if (!val) return;
+          const ans = buildAnswer(val);
+          assistantAnswer = { q: val, a: ans };
+          render(); speak(ans);
+        });
+        const askMic = document.getElementById('ask-mic');
+        if (askMic) askMic.addEventListener('click', function () {
+          startMic(null, function (t) {
+            const ans = buildAnswer(t);
+            assistantAnswer = { q: t, a: ans };
+            render(); speak(ans);
+          });
+        });
+        const aLis = document.getElementById('ans-listen');
+        if (aLis) aLis.addEventListener('click', function () { if (assistantAnswer) speak(assistantAnswer.a); });
+        const aClr = document.getElementById('ans-clear');
+        if (aClr) aClr.addEventListener('click', function () { assistantAnswer = null; render(); });
+
+        // Privacy tab
+        root.querySelectorAll('[data-autolock]').forEach(function (b) {
+          b.addEventListener('click', async function () {
+            vaultData.autoLockMinutes = Number(b.getAttribute('data-autolock')) || 0;
+            await saveVault(); resetIdle(); render();
+          });
+        });
+        const sForm = document.getElementById('settings-form');
+        if (sForm) sForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          vaultData.patientName = (document.getElementById('s-name').value || '').trim();
+          vaultData.waterGoal = Math.max(4, Math.min(14, Number(document.getElementById('s-wgoal').value) || 8));
+          vaultData.homeInfo = (document.getElementById('s-home').value || '').trim();
+          vaultData.todayNote = (document.getElementById('s-note').value || '').trim();
+          vaultData.doctorName = (document.getElementById('s-dname').value || '').trim();
+          vaultData.doctorPhone = (document.getElementById('s-dphone').value || '').trim();
+          vaultData.audioReminders = document.getElementById('s-audio').checked;
+          await saveVault(); toast(uiPrefs.lang === 'hi' ? 'जानकारी सेव हो गई।' : 'Saved on this device.'); render();
+        });
+        const addP = document.getElementById('add-p-form');
+        if (addP) addP.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const name = (document.getElementById('np-name').value || '').trim();
+          const rel = (document.getElementById('np-rel').value || '').trim();
+          const phone = (document.getElementById('np-phone').value || '').trim();
+          const note = (document.getElementById('np-note').value || '').trim();
+          const fi = document.getElementById('np-photo');
+          if (!name) return;
+          const finish = async function (photo) {
+            vaultData.people.push({ id: 'p_' + Date.now(), name: name, relation: rel, phone: phone, note: note, photo: photo || '' });
+            await saveVault(); render();
+          };
+          if (fi && fi.files && fi.files[0]) compressPhoto(fi.files[0], finish); else finish('');
+        });
+        root.querySelectorAll('[data-del-p]').forEach(function (b) {
+          b.addEventListener('click', async function () {
+            vaultData.people = vaultData.people.filter(function (x) { return x.id !== b.getAttribute('data-del-p'); });
+            await saveVault(); render();
+          });
+        });
+        const addI = document.getElementById('add-i-form');
+        if (addI) addI.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const nm = (document.getElementById('ni-name').value || '').trim();
+          const lc = (document.getElementById('ni-loc').value || '').trim();
+          if (!nm || !lc) return;
+          vaultData.items.push({ id: 'i_' + Date.now(), item: nm, location: lc });
+          await saveVault(); render();
+        });
+        root.querySelectorAll('[data-del-i]').forEach(function (b) {
+          b.addEventListener('click', async function () {
+            vaultData.items = vaultData.items.filter(function (x) { return x.id !== b.getAttribute('data-del-i'); });
+            await saveVault(); render();
+          });
+        });
+        const copyS = document.getElementById('copy-sum');
+        if (copyS) copyS.addEventListener('click', function () {
+          const text = buildSummary();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { toast('Summary copied!'); }).catch(function () { toast('Select text above to copy.'); });
+          } else toast('Select text above to copy.');
+        });
+        const printS = document.getElementById('print-sum');
+        if (printS) printS.addEventListener('click', function () { window.print(); });
+        const expB = document.getElementById('export-btn');
+        if (expB) expB.addEventListener('click', function () {
+          openModal(
+            '<h2>' + esc(tr('exportBtn')) + '</h2>' +
+            '<p class="text-sm muted">' + esc(uiPrefs.lang === 'hi' ? 'वैकल्पिक: बैकअप फ़ाइल को पासवर्ड से लॉक करें (खाली छोड़ने पर सामान्य बैकअप सेव होगा)।' : 'Optional: add a password to encrypt this backup file with AES-256-GCM (leave blank for a plain local backup).') + '</p>' +
+            '<form id="exp-form" class="stack-sm">' +
+              '<input id="exp-pw" class="input" type="password" placeholder="Optional backup password"/>' +
+              '<div class="grid-2"><button type="submit" class="btn btn-primary">' + esc(tr('exportBtn')) + '</button><button type="button" id="exp-cancel" class="btn btn-soft">' + esc(tr('cancel')) + '</button></div>' +
+            '</form>'
+          );
+          document.getElementById('exp-cancel').addEventListener('click', closeModal);
+          document.getElementById('exp-form').addEventListener('submit', async function (fe) {
+            fe.preventDefault();
+            const pw = document.getElementById('exp-pw').value || '';
+            try {
+              let outStr, fname;
+              if (pw && hasWebCrypto) {
+                outStr = JSON.stringify(await encryptVault(vaultData, pw));
+                fname = 'punarsmriti-encrypted-backup-' + dKey(0) + '.json';
+              } else {
+                outStr = JSON.stringify({ format: 'punarsmriti_plain_v1', data: vaultData }, null, 2);
+                fname = 'punarsmriti-backup-' + dKey(0) + '.json';
+              }
+              const url = URL.createObjectURL(new Blob([outStr], { type: 'application/json' }));
+              const a = document.createElement('a'); a.href = url; a.download = fname; a.click();
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              closeModal();
+              toast(pw ? 'Encrypted backup downloaded.' : 'Backup downloaded.');
+            } catch (ex) {
+              toast('Could not create backup file.');
+            }
+          });
+        });
+        const impB = document.getElementById('import-btn');
+        if (impB) impB.addEventListener('click', function () { document.getElementById('restore-file-input').click(); });
+        const rstT = document.getElementById('reset-today');
+        if (rstT) rstT.addEventListener('click', function () {
+          delete vaultData.logs[dKey(0)]; saveVault();
+          toast("Today's checkmarks cleared."); render();
+        });
+        const eraB = document.getElementById('erase-all');
+        if (eraB) eraB.addEventListener('click', function () {
+          if (!eraseArmed) { eraseArmed = true; render(); return; }
+          try { localStorage.removeItem(DIRECT_DATA_KEY); } catch (e) {}
+          vaultData = createInitialVault('');
+          eraseArmed = false;
+          currentTab = 'today';
+          toast('All data reset.');
+          render();
+        });
+      }
+
+      /* ---------------- BACKUP RESTORE HANDLER (PLAIN OR ENCRYPTED) ---------------- */
+      document.getElementById('restore-file-input').addEventListener('change', function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = function (ev) {
+          let parsed;
+          try { parsed = JSON.parse(ev.target.result); }
+          catch (ex) { toast('Invalid backup file.'); return; }
+
+          if (parsed && (parsed.format === 'punarsmriti_plain_v1' || parsed.format === 'steadypath_plain_v1') && parsed.data && Array.isArray(parsed.data.daily)) {
+            vaultData = Object.assign(createInitialVault(''), parsed.data);
+            saveVault();
+            toast('Backup restored!');
+            render();
+            return;
+          }
+          if (!parsed || !parsed.ct || !parsed.salt || !parsed.iv) {
+            toast('Invalid backup file.');
+            return;
+          }
+          openModal(
+            '<h2>' + esc(tr('importBtn')) + '</h2><p class="text-sm muted">Enter the password used to encrypt this backup:</p>' +
+            '<form id="rp-form" class="stack-sm"><input id="rp-pin" class="input" type="password" required/>' +
+            '<div id="rp-err" class="text-sm font-bold hidden" style="color:var(--error);"></div>' +
+            '<div class="grid-2"><button type="submit" class="btn btn-primary">' + esc(tr('unlockBtn')) + '</button><button type="button" id="rp-cancel" class="btn btn-soft">' + esc(tr('cancel')) + '</button></div></form>'
+          );
+          document.getElementById('rp-cancel').addEventListener('click', closeModal);
+          document.getElementById('rp-form').addEventListener('submit', async function (fe) {
+            fe.preventDefault();
+            const pin = document.getElementById('rp-pin').value || '';
+            try {
+              const dec = await decryptVault(parsed, pin);
+              vaultData = Object.assign(createInitialVault(''), dec);
+              saveVault(); closeModal();
+              toast('Encrypted backup restored!'); render();
+            } catch (ex) {
+              const el = document.getElementById('rp-err'); el.textContent = tr('wrongPin'); el.classList.remove('hidden');
+            }
+          });
+        };
+        r.readAsText(f); e.target.value = '';
+      });
+
+      /* ---------------- LIVE CLOCK & GENTLE SCHEDULED REMINDERS ---------------- */
+      setInterval(function () {
+        const clk = document.getElementById('live-clock');
+        if (clk) clk.textContent = getOri().time;
+        if (!vaultData || !vaultData.audioReminders) return;
+        const tk = dKey(0); const now = new Date();
+        const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        const log = ensureDayLog(tk);
+        vaultData.daily.forEach(function (d) {
+          const rk = tk + '_' + d.id;
+          if (d.time === hhmm && !log.done[d.id] && !vaultData.reminded[rk]) {
+            vaultData.reminded[rk] = true; saveVault();
+            const msg = (uiPrefs.lang === 'hi' ? 'याद दिला रहा हूँ: ' : 'Gentle reminder: ') + itemTitle(d);
+            toast(msg); speak(msg);
+          }
+        });
+        vaultData.later.forEach(function (l) {
+          const rk = tk + '_L_' + l.id;
+          if (!l.doneAt && l.date === tk && l.time === hhmm && !vaultData.reminded[rk]) {
+            vaultData.reminded[rk] = true; saveVault();
+            const msg = (uiPrefs.lang === 'hi' ? 'आज के लिए याद रखा था: ' : 'Saved for today: ') + l.text;
+            toast(msg); speak(msg);
+          }
+        });
+      }, 20000);
+
+      /* ---------------- STATIC HEADER & NAV LISTENERS ---------------- */
+      document.getElementById('lang-btn').addEventListener('click', function () {
+        uiPrefs.lang = uiPrefs.lang === 'en' ? 'hi' : 'en';
+        assistantAnswer = null; saveUiPrefs(); render();
+      });
+      document.getElementById('scale-btn').addEventListener('click', function () {
+        const o = ['normal', 'large', 'xlarge'];
+        uiPrefs.scale = o[(o.indexOf(uiPrefs.scale) + 1) % o.length];
+        saveUiPrefs(); updateChrome();
+      });
+      document.getElementById('sos-btn').addEventListener('click', openSosModal);
+      document.querySelectorAll('#bottom-nav .nav-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          currentTab = b.getAttribute('data-tab'); eraseArmed = false;
+          window.scrollTo({ top: 0, behavior: 'smooth' }); render();
+        });
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+      /* ---------------- DIRECT BOOT (NO LOGIN PAGE) ---------------- */
+      const existingData = loadDirectData();
+      vaultData = existingData ? Object.assign(createInitialVault(''), existingData) : createInitialVault('');
+      draftLaterDate = dKey(1);
+      render();
+    })();
+  </script>
+</body>
+</html>
