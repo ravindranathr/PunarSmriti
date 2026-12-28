@@ -4,42 +4,43 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; manifest-src 'self'; connect-src 'none'; font-src 'none'; base-uri 'self';" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="theme-color" content="#456c69" />
   <meta name="description" content="PunarSmriti — Simple, offline, privacy-first daily memory & care assistant for stroke recovery patients." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="PunarSmriti" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230f766e%27/%3E%3Cpath d=%27M32 50s14-7 14-18V20l-14-6-14 6v12c0 11 14 18 14 18z%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27m26 32 4 4 8-8%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23456c69%27/%3E%3Cpath d=%27M32 50s14-7 14-18V20l-14-6-14 6v12c0 11 14 18 14 18z%27 fill=%27none%27 stroke=%27%23faf9f5%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27m26 32 4 4 8-8%27 fill=%27none%27 stroke=%27%23faf9f5%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" />
   <title>PunarSmriti — Daily Memory Assistant</title>
   <style>
-    /* Zero external assets or network requests — pure inline CSS using host semantic tokens */
-    /* Standalone Light & Dark Theme Tokens for GitHub Pages */
+    /* Zero external assets or network requests — pure inline CSS using elderly-friendly subtle tokens */
+    /* Light Mode: Warm Linen & Muted Sage (low glare, high legibility) */
     :root {
-      --background: #f4f7f6;
-      --card: #ffffff;
-      --card-border: #e3e9e7;
-      --border: #cfd9d6;
-      --foreground: #142220;
-      --muted-foreground: #516360;
-      --primary: #0f766e;
-      --primary-foreground: #ffffff;
-      --success: #15803d;
-      --warning: #b45309;
-      --error: #b91c1c;
+      --background: #f3f1ec;
+      --card: #faf9f5;
+      --card-border: #e4e0d6;
+      --border: #d0cabd;
+      --foreground: #2a2c29;
+      --muted-foreground: #5c6059;
+      --primary: #456c69;
+      --primary-foreground: #faf9f5;
+      --success: #3f6f4c;
+      --warning: #8f6224;
+      --error: #9c433e;
     }
+    /* Dark Mode: Soft Warm Charcoal & Misty Sage (no harsh pure black or neon) */
     @media (prefers-color-scheme: dark) {
       :root {
-        --background: #0e1615;
-        --card: #162220;
-        --card-border: #243633;
-        --border: #2f4642;
-        --foreground: #ebf2f0;
-        --muted-foreground: #9cb0ac;
-        --primary: #2dd4bf;
-        --primary-foreground: #062825;
-        --success: #4ade80;
-        --warning: #fbbf24;
-        --error: #f87171;
+        --background: #191c1a;
+        --card: #222624;
+        --card-border: #313734;
+        --border: #3e4642;
+        --foreground: #e7e4dc;
+        --muted-foreground: #aba99f;
+        --primary: #7fb0ab;
+        --primary-foreground: #142120;
+        --success: #7db088;
+        --warning: #cfa15d;
+        --error: #cf807b;
       }
     }
     html { font-size: 16px; }
@@ -123,26 +124,26 @@
     .stack-xs > * + * { margin-top: 6px; }
 
     .subtle {
-      background: color-mix(in srgb, var(--foreground) 4%, transparent);
+      background: color-mix(in srgb, var(--foreground) 3.5%, transparent);
       border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 13px;
     }
     .tint-primary {
-      background: color-mix(in srgb, var(--primary) 11%, transparent);
-      border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+      background: color-mix(in srgb, var(--primary) 8.5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
     }
     .tint-success {
-      background: color-mix(in srgb, var(--success) 12%, transparent);
-      border: 1px solid color-mix(in srgb, var(--success) 32%, transparent);
+      background: color-mix(in srgb, var(--success) 9%, transparent);
+      border: 1px solid color-mix(in srgb, var(--success) 24%, transparent);
     }
     .tint-warning {
-      background: color-mix(in srgb, var(--warning) 12%, transparent);
-      border: 1px solid color-mix(in srgb, var(--warning) 32%, transparent);
+      background: color-mix(in srgb, var(--warning) 9%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warning) 24%, transparent);
     }
     .tint-error {
-      background: color-mix(in srgb, var(--error) 11%, transparent);
-      border: 1px solid color-mix(in srgb, var(--error) 30%, transparent);
+      background: color-mix(in srgb, var(--error) 8.5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--error) 24%, transparent);
     }
 
     /* Typography */
@@ -174,8 +175,8 @@
     }
     .btn-block { width: 100%; }
     .btn-primary { background: var(--primary); color: var(--primary-foreground); }
-    .btn-success { background: var(--success); color: #ffffff; }
-    .btn-danger { background: var(--error); color: #ffffff; }
+    .btn-success { background: var(--success); color: var(--primary-foreground); }
+    .btn-danger { background: var(--error); color: var(--primary-foreground); }
     .btn-soft {
       background: color-mix(in srgb, var(--foreground) 6%, transparent);
       border-color: var(--border); color: var(--foreground);
@@ -252,7 +253,7 @@
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
       border: 2px solid var(--border); background: var(--card); color: var(--foreground); cursor: pointer;
     }
-    .task-check.done { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .task-check.done { background: var(--success); border-color: var(--success); color: var(--primary-foreground); }
 
     /* Progress bar */
     .progress-track {
@@ -327,7 +328,7 @@
     @media (min-width: 520px) { .befast-grid { grid-template-columns: 1fr 1fr; } }
     .befast-letter {
       width: 30px; height: 30px; border-radius: 8px;
-      background: var(--warning); color: #fff;
+      background: var(--warning); color: var(--primary-foreground);
       font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
 
@@ -978,7 +979,7 @@
           const it = dueLater[0];
           hero = '<div class="card tint-warning stack-sm">' +
             '<div class="row-between">' +
-              '<span class="badge" style="background:var(--warning);color:#fff;">' + esc(tr('savedForToday')) + (it.time ? ' · ' + esc(fmtHHMM(it.time)) : '') + '</span>' +
+              '<span class="badge" style="background:var(--warning);color:var(--primary-foreground);">' + esc(tr('savedForToday')) + (it.time ? ' · ' + esc(fmtHHMM(it.time)) : '') + '</span>' +
               '<button type="button" data-speak="' + esc(it.text) + '" class="btn btn-soft btn-sm">' + icon('volume', 16) + '<span>' + esc(tr('listen')) + '</span></button>' +
             '</div>' +
             '<div class="text-2xl font-bold">' + esc(it.text) + '</div>' +
@@ -988,7 +989,7 @@
         } else if (nextDaily) {
           const tTitle = itemTitle(nextDaily);
           const isMed = nextDaily.type === 'med';
-          hero = '<div class="card stack-sm" style="border:2px solid var(--primary);">' +
+          hero = '<div class="card stack-sm" style="border:1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);">' +
             '<div class="row-between">' +
               '<span class="text-xs font-bold tabular" style="color:var(--primary);text-transform:uppercase;letter-spacing:0.06em;">' + esc(tr('rightNow')) + ' · ' + esc(fmtHHMM(nextDaily.time)) + (isMed ? ' · ' + esc(tr('medBadge')) : '') + '</span>' +
               '<button type="button" data-speak="' + esc(tTitle + (nextDaily.cue ? '. ' + nextDaily.cue : '')) + '" class="btn btn-soft btn-sm">' + icon('volume', 16) + '<span>' + esc(tr('listen')) + '</span></button>' +
@@ -1002,7 +1003,7 @@
           '</div>';
         } else {
           hero = '<div class="card tint-success stack-xs" style="text-align:center;">' +
-            '<div style="width:50px;height:50px;border-radius:50%;background:var(--success);color:#fff;margin:0 auto;display:flex;align-items:center;justify-content:center;">' + icon('check', 26) + '</div>' +
+            '<div style="width:50px;height:50px;border-radius:50%;background:var(--success);color:var(--primary-foreground);margin:0 auto;display:flex;align-items:center;justify-content:center;">' + icon('check', 26) + '</div>' +
             '<h2>' + esc(tr('allDoneTitle')) + '</h2>' +
             '<p class="text-sm muted">' + esc(tr('allDoneSub')) + '</p>' +
           '</div>';
@@ -1183,7 +1184,7 @@
         return '<main class="container fade-in stack">' +
           '<div class="stack-xs"><h1>' + esc(tr('askTitle')) + '</h1><p class="muted text-sm">' + esc(tr('askSub')) + '</p></div>' +
 
-          (assistantAnswer ? '<div class="card stack-sm" style="border:2px solid var(--primary);">' +
+          (assistantAnswer ? '<div class="card stack-sm" style="border:1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);">' +
             '<div class="text-xs font-bold muted">' + esc(assistantAnswer.q) + '</div>' +
             '<div class="text-xl font-bold">' + esc(assistantAnswer.a) + '</div>' +
             '<div class="row"><button type="button" id="ans-listen" class="btn btn-primary btn-sm">' + icon('volume', 16) + '<span>' + esc(tr('listen')) + '</span></button><button type="button" id="ans-clear" class="btn btn-soft btn-sm">✕</button></div>' +
@@ -1347,7 +1348,7 @@
           const msg = tpl.replace('{title}', itemTitle(it)).replace('{time}', log.done[id]);
           openModal(
             '<div class="stack-sm" style="text-align:center;">' +
-              '<div style="width:58px;height:58px;border-radius:50%;background:var(--success);color:#fff;margin:0 auto;display:flex;align-items:center;justify-content:center;">' + icon('check', 30) + '</div>' +
+              '<div style="width:58px;height:58px;border-radius:50%;background:var(--success);color:var(--primary-foreground);margin:0 auto;display:flex;align-items:center;justify-content:center;">' + icon('check', 30) + '</div>' +
               '<h2>' + esc(tr('alreadyDoneTitle')) + '</h2>' +
               '<p class="text-lg muted">' + esc(msg) + '</p>' +
               '<button type="button" id="ad-ok" class="btn btn-primary btn-block">' + esc(tr('okayThanks')) + '</button>' +
